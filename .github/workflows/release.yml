@@ -1,0 +1,34 @@
+name: Pi-Paket bauen
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Selbsttest (Parser, SOH, Parkmodus-Datenbank)
+        run: python3 bms_logger.py --selftest
+
+      - name: Paket packen
+        run: |
+          echo "pi-${{ github.run_number }}" > VERSION
+          mkdir -p pkg/fiat-bms
+          cp -r bms_logger.py bms_ble.py bms_park.py config.ini install.sh update.sh schutz.sh remote.sh wlan-add.sh README.md VERSION web pkg/fiat-bms/
+          cd pkg && zip -qr ../fiat-bms.zip fiat-bms
+
+      - name: Als Release veroeffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pi-${{ github.run_number }}
+          name: Pi-Software ${{ github.run_number }}
+          body: "Auf dem Pi: Weboberflaeche -> Diagnose -> Software-Update, oder  sudo bash /opt/fiat-bms/update.sh"
+          files: fiat-bms.zip
+          make_latest: true

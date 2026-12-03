@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiat BMS</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#151514">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #151514;
+  --surface: #1f1f1d;
+  --surface-2: #282826;
+  --line: #34342f;
+  --text: #f0efec;
+  --text-2: #c3c2b7;
+  --muted: #8f8e85;
+  --series: #3987e5;
+  --series-fill: rgba(57,135,229,.16);
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --chip-warn-bg: rgba(250,178,25,.16);
+  --chip-ser-bg: rgba(236,131,90,.20);
+  --chip-crit-bg: rgba(208,59,59,.22);
+  --radius: 14px;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f4f3f0;
+    --surface: #fcfcfb;
+    --surface-2: #efeee9;
+    --line: #dcdbd4;
+    --text: #0b0b0b;
+    --text-2: #52514e;
+    --muted: #77766f;
+    --series: #2a78d6;
+    --series-fill: rgba(42,120,214,.12);
+    --chip-warn-bg: rgba(250,178,25,.22);
+    --chip-ser-bg: rgba(236,131,90,.22);
+    --chip-crit-bg: rgba(208,59,59,.15);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: max(12px, env(safe-area-inset-top)) 16px 40px;
+  max-width: 980px; margin: 0 auto;
+  -webkit-text-size-adjust: 100%;
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+h1 { font-size: 18px; margin: 0; letter-spacing: .01em; }
+h1 small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); margin: 26px 0 10px; font-weight: 600; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.pill.live .dot { background: var(--good); box-shadow: 0 0 0 3px rgba(12,163,12,.25); }
+.pill.stale .dot { background: var(--warning); }
+.pill.off .dot { background: var(--critical); }
+
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 720px) { .tiles { grid-template-columns: repeat(5, 1fr); } }
+.tile { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+.tile.hero { grid-column: span 2; }
+@media (min-width: 720px) { .tile.hero { grid-column: span 1; } }
+.tile .lbl { font-size: 12px; color: var(--muted); }
+.tile .val { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tile.hero .val { font-size: 34px; }
+.tile .sub { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--surface-2); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--series); border-radius: 3px; }
+
+.status-line { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text-2); margin-top: 4px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text); }
+.badge.good { background: rgba(12,163,12,.18); }
+.badge.warn { background: var(--chip-warn-bg); }
+.badge.ser { background: var(--chip-ser-bg); }
+.badge.crit { background: var(--chip-crit-bg); }
+
+.card { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; }
+.cells { width: 100%; border-collapse: separate; border-spacing: 0 3px; font-variant-numeric: tabular-nums; }
+.cells th { font-size: 11.5px; color: var(--muted); font-weight: 500; text-align: left; padding: 0 4px 2px; }
+.cells td { padding: 0 3px; }
+.cells td.m { color: var(--text-2); font-size: 13px; width: 1%; white-space: nowrap; padding-right: 8px; }
+.chip { display: block; text-align: center; padding: 4px 2px; border-radius: 7px; background: var(--surface-2); font-size: 14px; position: relative; }
+.chip.warn { background: var(--chip-warn-bg); }
+.chip.ser { background: var(--chip-ser-bg); box-shadow: inset 0 0 0 1.5px var(--serious); }
+.chip.crit { background: var(--chip-crit-bg); box-shadow: inset 0 0 0 1.5px var(--critical); }
+.chip .ar { font-size: 10px; margin-left: 2px; }
+.chip.ext::after { content: attr(data-tag); position: absolute; top: -6px; right: -2px; font-size: 9px; font-weight: 700; background: var(--text); color: var(--bg); border-radius: 4px; padding: 0 3px; line-height: 13px; }
+.t { font-size: 12.5px; color: var(--text-2); text-align: right; white-space: nowrap; }
+.t.nc { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: 12px; color: var(--text-2); margin-top: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; background: var(--surface-2); display: inline-block; }
+.sw.warn { background: var(--chip-warn-bg); }
+.sw.ser { background: var(--chip-ser-bg); box-shadow: inset 0 0 0 1.5px var(--serious); }
+.sw.crit { background: var(--chip-crit-bg); box-shadow: inset 0 0 0 1.5px var(--critical); }
+#celldetail { font-size: 13px; color: var(--text-2); min-height: 20px; margin-top: 6px; }
+
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.seg button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.charts { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 10px; }
+@media (min-width: 720px) { .charts { grid-template-columns: 1fr 1fr; } }
+.chart { background: var(--surface); border-radius: var(--radius); padding: 10px 12px 6px; position: relative; }
+.chart .ttl { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.chart .ttl span { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chart canvas { width: 100%; height: 150px; display: block; touch-action: pan-y; }
+.tip { position: absolute; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); display: none; font-variant-numeric: tabular-nums; z-index: 2; }
+
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 720px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+.sess { display: grid; gap: 8px; }
+.s { background: var(--surface); border-radius: var(--radius); padding: 10px 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: center; }
+.s .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; background: var(--surface-2); grid-row: span 2; }
+.s .h { font-weight: 600; font-size: 14px; }
+.s .d { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.s .r { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+.s .r small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.empty { color: var(--muted); font-size: 14px; padding: 14px; background: var(--surface); border-radius: var(--radius); }
+
+details { background: var(--surface); border-radius: var(--radius); padding: 10px 14px; margin-top: 10px; }
+summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 10px 0; }
+dt { color: var(--muted); }
+dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-all; }
+pre { background: var(--bg); color: var(--text-2); border-radius: 10px; padding: 10px; font-size: 11.5px; line-height: 1.35; overflow: auto; max-height: 340px; margin: 8px 0 0; }
+a.btn { display: inline-block; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); color: var(--text); text-decoration: none; font-size: 13.5px; }
+.note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.hint { background: var(--chip-warn-bg); border-radius: var(--radius); padding: 10px 14px; font-size: 14px; margin-bottom: 12px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fiat 500 · Micro-Vett<small>Batterie-Monitor</small></h1>
+  <span id="pill" class="pill off"><span class="dot"></span><span id="pilltxt">verbinde …</span></span>
+</header>
+
+<div id="hint" class="hint"></div>
+
+<section class="tiles" aria-label="Aktuelle Werte">
+  <div class="tile hero">
+    <div class="lbl">Ladezustand</div>
+    <div class="val" id="soc">–</div>
+    <div class="sub" id="socah">–</div>
+    <div class="bar"><i id="socbar" style="width:0"></i></div>
+  </div>
+  <div class="tile"><div class="lbl">Gesamtspannung</div><div class="val" id="vtot">–</div><div class="sub" id="vavg">–</div></div>
+  <div class="tile"><div class="lbl">Strom (LEM)</div><div class="val" id="cur">–</div><div class="sub" id="pow">–</div></div>
+  <div class="tile"><div class="lbl">Zellabweichung</div><div class="val" id="delta">–</div><div class="status-line" id="deltast"></div></div>
+  <div class="tile"><div class="lbl">Kälteste Messstelle</div><div class="val" id="tmax">–</div><div class="sub" id="tsub">–</div></div>
+</section>
+
+<h2>Zellen</h2>
+<div class="card">
+  <table class="cells" id="celltab" aria-label="Zellspannungen je Modul">
+    <thead><tr><th>Modul</th><th>Zelle 1</th><th>Zelle 2</th><th>Zelle 3</th><th style="text-align:right">°C</th></tr></thead>
+    <tbody id="cellbody"><tr><td colspan="5" class="t nc" style="text-align:left">Noch keine Daten</td></tr></tbody>
+  </table>
+  <div id="celldetail">Tippe auf eine Zelle für Details.</div>
+  <div class="legend">
+    <span><i class="sw"></i>≤ 10 mV vom Median</span>
+    <span><i class="sw warn"></i>▲▼ 10–30 mV</span>
+    <span><i class="sw ser"></i>▲▼ 30–100 mV · auffällig</span>
+    <span><i class="sw crit"></i>▲▼ &gt; 100 mV · prüfen</span>
+    <span><b>min</b>/<b>max</b> = niedrigste/höchste Zelle</span>
+  </div>
+</div>
+
+<h2 style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">Verlauf
+  <span class="seg" id="range" role="tablist">
+    <button data-h="6">6 h</button><button data-h="24" class="on">24 h</button><button data-h="168">7 T</button><button data-h="720">30 T</button>
+  </span>
+</h2>
+<div class="charts">
+  <div class="chart"><div class="ttl">Ladezustand <span>%</span></div><canvas id="c_soc"></canvas><div class="tip"></div></div>
+  <div class="chart"><div class="ttl">Zellabweichung (max − min) <span>mV</span></div><canvas id="c_delta"></canvas><div class="tip"></div></div>
+  <div class="chart"><div class="ttl">Gesamtspannung <span>V</span></div><canvas id="c_vtot"></canvas><div class="tip"></div></div>
+  <div class="chart"><div class="ttl">Strom (LEM) <span>A</span></div><canvas id="c_cur"></canvas><div class="tip"></div></div>
+</div>
+
+<h2>Statistik (30 Tage)</h2>
+<div class="stats">
+  <div class="tile"><div class="lbl">Vollzyklen</div><div class="val" id="st_cyc">–</div><div class="sub">entladene Ah ÷ Nennkapazität</div></div>
+  <div class="tile"><div class="lbl">Geladen</div><div class="val" id="st_in">–</div><div class="sub" id="st_in2">–</div></div>
+  <div class="tile"><div class="lbl">Entladen</div><div class="val" id="st_out">–</div><div class="sub" id="st_out2">–</div></div>
+  <div class="tile"><div class="lbl">Akkuzustand SOH (Schätzung)</div><div class="val" id="st_cap">–</div><div class="sub" id="st_cap2">braucht: Vollladung → Fahrt (≥ 10 %, genauer ab 30 %) → 2 h Ruhe/Stand</div></div>
+</div>
+
+<h2>Ladevorgänge &amp; Fahrten</h2>
+<div class="sess" id="sess"><div class="empty">Noch keine Lade- oder Fahrphasen erkannt.</div></div>
+
+<h2>Diagnose</h2>
+<details id="diag">
+  <summary>Verbindung &amp; Rohdaten</summary>
+  <dl id="diagdl"></dl>
+  <div class="note">Rohdaten = genau das, was das BMS sendet. Ein Screenshot davon hilft beim Anpassen des Programms.</div>
+  <pre id="raw">–</pre>
+  <a class="btn" href="/api/export.csv?hours=168">CSV (7 Tage) herunterladen</a>
+  <a class="btn" href="/api/export.csv?hours=720">CSV (30 Tage)</a>
+</details>
+<details id="upd">
+  <summary>Software-Update (Pi)</summary>
+  <dl id="upddl"></dl>
+  <a class="btn" href="#" id="updcheck">Nach Update suchen</a>
+  <a class="btn" href="#" id="updgo">Jetzt aktualisieren</a>
+  <div class="note">Lädt die neueste Version aus dem GitHub-Repo fiat-bms-pi (Pi braucht Internet, also Heim-WLAN), prüft den Selbsttest und installiert. Einstellungen in config.ini bleiben erhalten. Dauer ca. 1–2 min.</div>
+  <pre id="updlog" style="display:none"></pre>
+</details>
+<p class="note">Strom-Vorzeichen noch unbestätigt: Lade- und Fahrphasen werden aus dem Ah-Zähler des BMS erkannt, nicht aus dem Vorzeichen.</p>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? "–" : Number(v).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let hours = 24, lastFrame = null;
+
+async function getJSON(url) {
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+function devClass(mv) {
+  const a = Math.abs(mv);
+  if (a > 100) return "crit";
+  if (a > 30) return "ser";
+  if (a > 10) return "warn";
+  return "";
+}
+function deltaBadge(mv) {
+  if (mv === null || mv === undefined) return "";
+  if (mv < 30) return '<span class="badge good">✓ sehr gut</span>';
+  if (mv <= 50) return '<span class="badge good">✓ gut</span>';
+  if (mv <= 100) return '<span class="badge ser">! beobachten</span>';
+  return '<span class="badge crit">✕ Warnzeichen</span>';
+}
+
+function renderLive(d) {
+  const st = d.status, f = d.frame;
+  const pill = $("pill"), age = d.alter_s;
+  let cls = "off", txt = "keine Daten";
+  if (!st.port_offen) { cls = "off"; txt = "kein Adapter"; }
+  else if (f && age !== null && age < 30) { cls = "live"; txt = st.demo ? "Demo" : "Live"; }
+  else if (f) { cls = "stale"; txt = "vor " + Math.round(age / 60) + " min"; }
+  else { cls = "stale"; txt = "warte auf BMS"; }
+  pill.className = "pill " + cls; $("pilltxt").textContent = txt;
+
+  const hint = $("hint");
+  if (!st.port_offen) { hint.style.display = "block"; hint.textContent = "Kein USB-Seriell-Adapter erkannt. " + (st.fehler || ""); }
+  else if (!f && st.bytes_empfangen === 0) { hint.style.display = "block"; hint.textContent = "Adapter erkannt (" + st.port + "), aber das BMS sendet noch nichts. Ist die Zündung an? Unter „Diagnose“ siehst du die Rohdaten."; }
+  else if (!f) { hint.style.display = "block"; hint.textContent = "Es kommen Daten an, aber das Format wird noch nicht erkannt. Bitte unter „Diagnose“ einen Screenshot der Rohdaten machen."; }
+  else hint.style.display = "none";
+  if (d.park) { hint.style.display = "block"; hint.textContent = "Parkmodus – keine Aufzeichnung (Bordnetz aus). Angezeigte Werte sind " + (age !== null ? "vor " + fmt(age / 60, 0) + " min" : "–") + " gemessen; Verlauf bleibt abrufbar."; }
+  else if (st.usv_status === "USV-Board ohne Eingang") { hint.style.display = "block"; hint.textContent = "USV-Board ohne Eingang: Parkmodus nicht scharf (GPIO 17 seit dem Start nie „Strom da“)."; }
+
+  renderDiag(st);
+  if (!f) return;
+  lastFrame = f;
+  $("soc").textContent = fmt(f.soc_pct, 1) + " %";
+  $("socah").textContent = fmt(f.soc_ah, 2) + " von " + fmt(st.kapazitaet_ah, 0) + " Ah";
+  if (f.ciclo !== undefined || f.mode) $("socah").textContent += (f.ciclo !== undefined ? " · Zyklus " + f.ciclo : "") + (f.mode ? " · " + f.mode : "");
+  if (f.eta_min != null) {
+    const hh = Math.floor(f.eta_min / 60), mm = f.eta_min % 60;
+    const fin = new Date(Date.now() + f.eta_min * 60000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    $("socah").textContent += ` · ⚡ 100 % in ca. ${hh ? hh + " h " : ""}${mm} min (≈ ${fin} Uhr, ${fmt(f.lade_a, 0)} A), danach Balancing bis max. ${f.eta_bal_max_min / 60} h`;
+  }
+  $("socbar").style.width = Math.max(0, Math.min(100, f.soc_pct || 0)) + "%";
+  $("vtot").textContent = fmt(f.vtot, 1) + " V";
+  $("vavg").textContent = "Ø Zelle " + fmt(f.avg, 3) + " V";
+  $("cur").textContent = fmt(f.current, 1) + " A";
+  $("pow").textContent = (f.current !== undefined && f.vtot) ? fmt(f.current * f.vtot / 1000, 2) + " kW" : "–";
+  $("delta").textContent = fmt(f.delta_mv, 0) + " mV";
+  $("deltast").innerHTML = deltaBadge(f.delta_mv);
+  // Gross immer die KAELTESTE Messstelle (Laden nur 0…40 °C), mit Modul
+  let tnm = "", txm = "";
+  for (const m of f.modules) for (const t of (m.temps || [])) {
+    if (t === null) continue;
+    if (t === f.tmin && !tnm) tnm = m.id.slice(-5);
+    if (t === f.tmax && !txm) txm = m.id.slice(-5);
+  }
+  $("tmax").textContent = f.tmin !== null ? fmt(f.tmin, 1) + " °C" : "–";
+  $("tmax").style.color = f.tmin === null ? "" : (f.tmin < 0 ? "var(--critical)" : (f.tmin < 5 ? "var(--series)" : ""));
+  const tstate = f.tmin === null ? "" : (f.tmin < 0 ? "Nicht laden (< 0 °C)" : (f.tmax > 40 ? "Zu warm zum Laden" : "Laden ok"));
+  $("tsub").textContent = (tnm ? "Modul " + tnm + " · " : "") + tstate + " · wärmste " + fmt(f.tmax, 1) + " °C" + (txm ? " (" + txm + ")" : "") + " · " + f.temps_nc + " Fühler fehlen";
+  renderCells(f);
+}
+
+function renderCells(f) {
+  const med = f.median, rows = [];
+  for (const m of f.modules) {
+    let tds = "";
+    m.cells.forEach((v, i) => {
+      const dev = (v - med) * 1000;
+      const c = devClass(dev);
+      const ar = c ? (dev < 0 ? "▼" : "▲") : "";
+      let tag = "";
+      if (f.vmin_ref[0] === m.nr && f.vmin_ref[1] === i + 1) tag = "min";
+      if (f.vmax_ref[0] === m.nr && f.vmax_ref[1] === i + 1) tag = "max";
+      tds += `<td><span class="chip ${c} ${tag ? "ext" : ""}" data-tag="${tag}" data-m="${m.nr}" data-z="${i + 1}" data-v="${v}" data-dev="${dev.toFixed(1)}" data-id="${m.id}" role="button" tabindex="0">${v.toFixed(3)}${ar ? `<span class="ar">${ar}</span>` : ""}</span></td>`;
+    });
+    for (let i = m.cells.length; i < 3; i++) tds += "<td></td>";
+    const temps = (m.temps || []).map(t => t === null ? '<span class="nc">N.C.</span>' : fmt(t, 1)).join(" · ");
+    rows.push(`<tr><td class="m">${String(m.nr).padStart(3, "0")}</td>${tds}<td class="t">${temps || "–"}</td></tr>`);
+  }
+  $("cellbody").innerHTML = rows.join("");
+}
+
+$("celltab").addEventListener("click", (e) => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  const dev = parseFloat(c.dataset.dev);
+  $("celldetail").textContent = `Modul ${c.dataset.m} (${c.dataset.id}), Zelle ${c.dataset.z}: ${parseFloat(c.dataset.v).toFixed(3)} V · ${dev >= 0 ? "+" : ""}${dev.toFixed(0)} mV zum Median`;
+});
+
+function renderDiag(st) {
+  const items = [
+    ["Modus", st.demo ? "Demo (simulierte Daten)" : st.modus],
+    ["Schnittstelle", (st.port || "–") + (st.port_offen ? " (offen)" : " (geschlossen)")],
+    ["Letzte Daten", st.letzte_daten_vor_s === null ? "noch nie" : "vor " + fmt(st.letzte_daten_vor_s, 0) + " s"],
+    ["Empfangen", fmt(st.bytes_empfangen, 0) + " Bytes · " + fmt(st.zeilen, 0) + " Zeilen"],
+    ["Unbekannte Zeilen", fmt(st.zeilen_unbekannt, 0)],
+    ["Datensätze erkannt", fmt(st.datensaetze, 0)],
+    ["Gespeichert", fmt(st.gespeichert, 0) + " Messpunkte"],
+    ["Fehler", st.fehler || "keine"],
+    ["Version", st.version],
+  ];
+  $("diagdl").innerHTML = items.map(([k, v]) => `<dt>${k}</dt><dd>${String(v).replace(/</g, "&lt;")}</dd>`).join("");
+}
+
+async function loadRaw() {
+  if (!$("diag").open) return;
+  try {
+    const d = await getJSON("/api/raw");
+    $("raw").textContent = d.lines.map(l => l[1]).join("\n") || "(noch nichts empfangen)";
+  } catch (e) { /* ignore */ }
+}
+$("diag").addEventListener("toggle", loadRaw);
+
+/* ---------- Diagramme: eine Serie je Diagramm, Fadenkreuz + Tooltip ---------- */
+const charts = {};
+function setupChart(id, key, unit, digits) {
+  const cv = $(id), tip = cv.parentElement.querySelector(".tip");
+  const ch = { cv, tip, key, unit, digits, data: null };
+  charts[id] = ch;
+  const move = (ev) => {
+    const p = ev.touches ? ev.touches[0] : ev;
+    const r = cv.getBoundingClientRect();
+    ch.hoverX = p.clientX - r.left;
+    draw(ch);
+  };
+  cv.addEventListener("pointermove", move);
+  cv.addEventListener("touchmove", move, { passive: true });
+  cv.addEventListener("pointerleave", () => { ch.hoverX = null; draw(ch); });
+  return ch;
+}
+
+function niceTicks(min, max, n = 4) {
+  const span = max - min || 1;
+  const step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= n) || 10 * mag;
+  const out = [];
+  for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+
+function draw(ch) {
+  const cv = ch.cv, dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const d = ch.data;
+  const muted = css("--muted"), line = css("--line"), series = css("--series"), fill = css("--series-fill"), text = css("--text-2");
+  g.font = "11px system-ui, sans-serif";
+  if (!d || d.ts.length < 2) {
+    g.fillStyle = muted; g.fillText("Noch keine Daten im Zeitraum", 8, h / 2); ch.tip.style.display = "none"; return;
+  }
+  const xs = d.ts, ys = d[ch.key];
+  const pts = []; for (let i = 0; i < xs.length; i++) if (ys[i] !== null && ys[i] !== undefined) pts.push([xs[i], ys[i]]);
+  if (pts.length < 2) { g.fillStyle = muted; g.fillText("Keine Werte", 8, h / 2); return; }
+  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  if (ch.key === "soc_pct") { lo = 0; hi = 100; }
+  else if (ch.key === "delta_mv") { lo = 0; hi = Math.max(hi, 60); }
+  else if (ch.key === "current") { const a = Math.max(Math.abs(lo), Math.abs(hi), 5); lo = Math.min(lo, 0); hi = Math.max(hi, 0); if (lo === 0 && hi === 0) hi = a; }
+  else { const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad; }
+  const ticks = niceTicks(lo, hi, 4);
+  lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  const L = 38, R = 6, T = 8, B = 18, pw = w - L - R, ph = h - T - B;
+  const t0 = xs[0], t1 = xs[xs.length - 1];
+  const X = t => L + (t - t0) / (t1 - t0 || 1) * pw;
+  const Y = v => T + (1 - (v - lo) / (hi - lo || 1)) * ph;
+  // Gitter
+  g.strokeStyle = line; g.lineWidth = 1; g.fillStyle = muted; g.textAlign = "right"; g.textBaseline = "middle";
+  for (const t of ticks) { const y = Math.round(Y(t)) + .5; g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke(); g.fillText(fmt(t, Math.abs(hi - lo) < 5 ? 1 : 0), L - 6, y); }
+  // Zeitachse
+  g.textAlign = "center"; g.textBaseline = "alphabetic";
+  const span = t1 - t0, labels = 4;
+  for (let i = 0; i <= labels; i++) {
+    const t = t0 + span * i / labels, dt = new Date(t * 1000);
+    const s = span > 2 * 86400 ? dt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) : dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    g.textAlign = i === 0 ? "left" : i === labels ? "right" : "center";
+    g.fillText(s, X(t), h - 4);
+  }
+  // Linie (Lücken > 10 min werden nicht verbunden)
+  g.lineWidth = 2; g.strokeStyle = series; g.lineJoin = "round";
+  const paths = []; let curp = [];
+  for (let i = 0; i < pts.length; i++) {
+    if (i && pts[i][0] - pts[i - 1][0] > 600) { paths.push(curp); curp = []; }
+    curp.push(pts[i]);
+  }
+  paths.push(curp);
+  const base = Y(Math.max(lo, Math.min(0, hi)));
+  for (const p of paths) {
+    if (p.length < 2) continue;
+    g.beginPath(); p.forEach(([t, v], i) => i ? g.lineTo(X(t), Y(v)) : g.moveTo(X(t), Y(v)));
+    g.stroke();
+    g.lineTo(X(p[p.length - 1][0]), base); g.lineTo(X(p[0][0]), base); g.closePath(); g.fillStyle = fill; g.fill();
+  }
+  // Fadenkreuz
+  if (ch.hoverX !== null && ch.hoverX !== undefined && ch.hoverX >= L) {
+    const tt = t0 + (ch.hoverX - L) / pw * (t1 - t0);
+    let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - tt) < Math.abs(best[0] - tt)) best = p;
+    const x = X(best[0]), y = Y(best[1]);
+    g.strokeStyle = text; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke(); g.setLineDash([]);
+    g.fillStyle = css("--surface"); g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
+    g.fillStyle = series; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill();
+    const dt = new Date(best[0] * 1000);
+    ch.tip.textContent = `${fmt(best[1], ch.digits)} ${ch.unit} · ${dt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ${dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`;
+    ch.tip.style.display = "block";
+    ch.tip.style.left = Math.min(Math.max(x + 12, 70), w - 60) + "px";
+    ch.tip.style.top = (y + 26) + "px";
+  } else ch.tip.style.display = "none";
+}
+
+setupChart("c_soc", "soc_pct", "%", 1);
+setupChart("c_delta", "delta_mv", "mV", 0);
+setupChart("c_vtot", "vtot", "V", 1);
+setupChart("c_cur", "current", "A", 1);
+
+async function loadHistory() {
+  try {
+    const d = await getJSON("/api/history?hours=" + hours);
+    for (const ch of Object.values(charts)) { ch.data = d; draw(ch); }
+  } catch (e) { /* ignore */ }
+}
+$("range").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  hours = +b.dataset.h;
+  for (const x of $("range").children) x.classList.toggle("on", x === b);
+  loadHistory();
+});
+window.addEventListener("resize", () => Object.values(charts).forEach(draw));
+
+async function loadSessions() {
+  try {
+    const d = await getJSON("/api/sessions?days=30");
+    const s = d.stats || {};
+    $("st_cyc").textContent = fmt(s.vollzyklen, 2);
+    $("st_in").textContent = fmt(s.geladen_kwh, 1) + " kWh"; $("st_in2").textContent = fmt(s.geladen_ah, 0) + " Ah · " + (s.ladevorgaenge || 0) + " Ladevorgänge";
+    $("st_out").textContent = fmt(s.entladen_kwh, 1) + " kWh"; $("st_out2").textContent = fmt(s.entladen_ah, 0) + " Ah · " + (s.fahrten || 0) + " Fahrten";
+    if (s.soh_pct != null) { $("st_cap").textContent = s.soh_pct + " %" + (s.soh_guete === "vorlaeufig" ? " (vorläufig)" : ""); $("st_cap2").textContent = "≈ " + fmt(s.kapazitaet_schaetzung_ah, 0) + " Ah von " + fmt(s.soh_bezug_ah, 0) + " Ah · ± " + s.soh_unsicherheit_pct + " % · " + s.soh_n + " Messung(en), davon " + s.soh_n_gut + " mit ≥ 30 % Hub"; }
+    const list = d.sessions || [];
+    if (!list.length) { $("sess").innerHTML = '<div class="empty">Noch keine Lade- oder Fahrphasen erkannt.</div>'; return; }
+    $("sess").innerHTML = list.map(x => {
+      const st = new Date(x.start * 1000), en = new Date(x.end * 1000);
+      const day = st.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+      const tm = st.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + "–" + en.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      const charge = x.typ === "Laden";
+      return `<div class="s"><div class="ic" aria-hidden="true">${charge ? "⚡" : "🚗"}</div>
+        <div class="h">${x.typ} · ${day}</div>
+        <div class="r">${charge ? "+" : ""}${fmt(x.prozent, 0)} %<small>${fmt(Math.abs(x.kwh), 1)} kWh</small></div>
+        <div class="d">${tm} · ${fmt(x.dauer_min, 0)} min · ${fmt(x.soc_start, 0)} → ${fmt(x.soc_ende, 0)} % · Ø ${fmt(Math.abs(x.strom_mittel_a), 0)} A · Δ max ${fmt(x.delta_max_mv, 0)} mV</div>
+        <div></div></div>`;
+    }).join("");
+  } catch (e) { /* ignore */ }
+}
+
+async function tick() {
+  try { renderLive(await getJSON("/api/live")); }
+  catch (e) { $("pill").className = "pill off"; $("pilltxt").textContent = "Pi nicht erreichbar"; }
+  loadRaw();
+}
+async function loadUpdate(check) {
+  try {
+    const u = await getJSON("/api/update" + (check ? "?check=1" : ""));
+    const zust = { laeuft: "läuft …", fertig: "fertig", aktuell: "schon aktuell", fehler: "Fehler", ok: "geprüft" }[u.zustand] || "–";
+    $("upddl").innerHTML = [["Installiert", u.installiert], ["Verfügbar", u.verfuegbar || "–"], ["Letztes Update", zust + (u.angefordert ? " (angefordert)" : "")]]
+      .concat(u.fehler ? [["Hinweis", u.fehler]] : [])
+      .map(([k, v]) => `<dt>${k}</dt><dd>${String(v).replace(/</g, "&lt;")}</dd>`).join("");
+    $("updgo").textContent = u.neuer ? "Jetzt aktualisieren (" + u.verfuegbar + ")" : "Jetzt aktualisieren";
+    if (u.log) { $("updlog").style.display = "block"; $("updlog").textContent = u.log; }
+    return u;
+  } catch (e) { return null; }
+}
+$("upd").addEventListener("toggle", () => { if ($("upd").open) loadUpdate(true); });
+$("updcheck").addEventListener("click", (e) => { e.preventDefault(); loadUpdate(true); });
+$("updgo").addEventListener("click", async (e) => {
+  e.preventDefault();
+  if (!confirm("Pi-Software jetzt aktualisieren? Der Logger startet dabei kurz neu.")) return;
+  try {
+    const r = await fetch("/api/update", { method: "POST" });
+    const j = await r.json();
+    $("updlog").style.display = "block"; $("updlog").textContent = j.hinweis || j.fehler || "";
+  } catch (err) { /* Logger startet neu */ }
+  let n = 0;
+  const t = setInterval(async () => { n++; const u = await loadUpdate(false); if ((u && ["fertig", "aktuell", "fehler"].includes(u.zustand) && !u.angefordert) || n > 60) clearInterval(t); }, 4000);
+});
+
+tick(); loadHistory(); loadSessions();
+setInterval(tick, 2000);
+setInterval(loadHistory, 60000);
+setInterval(loadSessions, 60000);
+</script>
+</body>
+</html>
