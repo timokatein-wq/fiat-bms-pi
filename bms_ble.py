@@ -10,7 +10,7 @@ NUR LESEND: Er kann keine Befehle an das BMS weitergeben.
 Protokoll (alle Texte UTF-8, JSON). Nur lesend. Ausnahmen: "time" stellt die Systemuhr; "wifi_connect" wechselt zu einem bereits gespeicherten WLAN.
   Service   6f9a0001-5c2b-4b8e-9f1a-3d7e2a6c4b10
   LIVE      6f9a0002-...  read/notify  kompakte Live-Werte (alle 5 s)
-  CMD       6f9a0003-...  write        {"c":"cells"} | {"c":"sess"} | {"c":"stat"} | {"c":"wifi"} | {"c":"wifi_connect","n":<gespeichertes WLAN>} | {"c":"hist","since":<unix>} | {"c":"time","t":<unix>}
+  CMD       6f9a0003-...  write        {"c":"cells"} | {"c":"sess"} | {"c":"stat"} | {"c":"ri"} | {"c":"wifi"} | {"c":"wifi_connect","n":<gespeichertes WLAN>} | {"c":"hist","since":<unix>} | {"c":"time","t":<unix>}
   DATA      6f9a0004-...  notify       Antwort in Paketen: "<id>|<nr>|<anzahl>|<teil>"
 
 Aufruf:  python3 bms_ble.py          (laeuft als Dienst fiat-bms-ble)
@@ -205,6 +205,8 @@ def build_response(cmd):
         return wifi_status()
     if c == "wifi_connect":
         return wifi_connect(str(cmd.get("n", "")))
+    if c == "ri":
+        return dict(http_json("/api/ri?days=30", timeout=20), c="ri")
     if c == "stat":
         # Diagnose wie in der Weboberflaeche (nur lesend)
         d = http_json("/api/live")
@@ -217,7 +219,7 @@ def build_response(cmd):
     if c == "sess":
         d = http_json("/api/sessions?days=30", timeout=15)
         keep = ("typ", "start", "end", "dauer_min", "prozent", "kwh", "soc_start", "soc_ende", "strom_mittel_a", "delta_max_mv",
-                "rekup_kwh", "rekup_pct", "teile", "gesamt_min")
+                "rekup_kwh", "rekup_pct", "teile", "gesamt_min", "c_max", "ueber_1c_s")
         return {"c": "sess", "stats": {k: v for k, v in (d.get("stats") or {}).items() if k != "soh_messungen"}, "s": [{k: s.get(k) for k in keep if s.get(k) is not None} for s in d.get("sessions", [])[:40]]}
     if c == "hist":
         since = float(cmd.get("since", 0))

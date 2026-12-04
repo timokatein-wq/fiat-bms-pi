@@ -478,7 +478,7 @@ async function loadSessions() {
       return `<div class="s"><div class="ic" aria-hidden="true">${charge ? "⚡" : "🚗"}</div>
         <div class="h">${x.typ} · ${day}</div>
         <div class="r">${charge ? "+" : ""}${fmt(x.prozent, 0)} %<small>${fmt(Math.abs(x.kwh), 1)} kWh</small></div>
-        <div class="d">${tm} · ${fmt(x.dauer_min, 0)} min${x.teile > 1 ? " Fahrzeit in " + x.teile + " Teilen" : ""} · ${fmt(x.soc_start, 0)} → ${fmt(x.soc_ende, 0)} % · Ø ${fmt(Math.abs(x.strom_mittel_a), 0)} A · Δ max ${fmt(x.delta_max_mv, 0)} mV${x.rekup_kwh ? " · ♻ " + fmt(x.rekup_kwh, 2) + " kWh rekuperiert (" + x.rekup_pct + " %)" : ""}</div>
+        <div class="d">${tm} · ${fmt(x.dauer_min, 0)} min${x.teile > 1 ? " Fahrzeit in " + x.teile + " Teilen" : ""} · ${fmt(x.soc_start, 0)} → ${fmt(x.soc_ende, 0)} % · Ø ${fmt(Math.abs(x.strom_mittel_a), 0)} A · Δ max ${fmt(x.delta_max_mv, 0)} mV${x.rekup_kwh ? " · ♻ " + fmt(x.rekup_kwh, 2) + " kWh rekuperiert (" + x.rekup_pct + " %)" : ""}${x.c_max ? " · max " + fmt(x.c_max, 1) + " C" + (x.ueber_1c_s > 0 ? ", " + fmt(x.ueber_1c_s / 60, 1) + " min über 1 C" : "") : ""}</div>
         <div></div></div>`;
     }).join("");
   } catch (e) { /* ignore */ }

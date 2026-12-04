@@ -633,6 +633,7 @@ def estimate_soh(rows, segs, states=None):
             "guete": "belastbar" if n_gut else "vorlaeufig", "messungen": messungen[-10:]}
 
 
+CELL_AH = 100.0         # Nennkapazitaet Zelle (Datenblatt) fuer die C-Rate
 TRIP_JOIN_S = 9000      # Fahrten mit Pausen < 2,5 h gelten als eine Fahrt (Einkauf hin und zurueck)
 CHARGE_MIN_S = 600      # "laden" erst ab 10 min oder 3 Ah - kuerzere Abschnitte sind Rekuperation (bergab)
 CHARGE_MIN_AH = 3.0
@@ -694,6 +695,16 @@ def build_sessions(rows, segs, capacity_ah):
         if dur < 120 or abs(net_ah) < 0.5:
             return
         s_ = common(group[0]["i0"], group[-1]["i1"], dur)
+        # Belastung: C-Rate = Strom / 100 Ah (Kokam SLPB 70460330: Dauer 1 C, Spitze 3 C)
+        c_max, over_s = 0.0, 0.0
+        for p in group:
+            for x, y in zip(rows[p["i0"]:p["i1"]], rows[p["i0"] + 1:p["i1"] + 1]):
+                if y[3] is None:
+                    continue
+                c_max = max(c_max, y[3] / CELL_AH)
+                if y[3] > CELL_AH and 0 < y[0] - x[0] <= 60:
+                    over_s += y[0] - x[0]
+        s_.update({"c_max": round(c_max, 2), "ueber_1c_s": round(over_s)})
         s_.update({"typ": "Fahrt", "ah": round(net_ah, 2),
                    "prozent": round(net_ah / capacity_ah * 100, 1) if capacity_ah else None,
                    "kwh": round(-(out - reg), 2), "entnommen_kwh": round(out, 2), "rekup_kwh": round(reg, 2),
@@ -721,6 +732,49 @@ def build_sessions(rows, segs, capacity_ah):
         group.append(p)
     close(group)
     return sessions
+
+
+
+RI_MIN_DI_A = 50.0      # Lastsprung mindestens 50 A
+RI_MAX_DT_S = 15.0      # zwischen zwei Messpunkten hoechstens 15 s
+
+
+def internal_resistance(rows, ids):
+    """Innenwiderstand je Zelle (mOhm) aus Lastspruengen: R = -dU/dI (Entladen positiv).
+    rows: (ts, current, cells_json). Enthaelt Polarisation (10-s-Raster) -> fuer Vergleich der Zellen
+    untereinander und ueber die Zeit, nicht als Datenblattwert."""
+    per = {}
+    events = 0
+    prev = None
+    for ts, cur, cj in rows:
+        if cur is None or not cj:
+            prev = None
+            continue
+        try:
+            cells = json.loads(cj)
+        except ValueError:
+            prev = None
+            continue
+        if prev and 0 < ts - prev[0] <= RI_MAX_DT_S and len(cells) == len(prev[2]):
+            di = cur - prev[1]
+            if abs(di) >= RI_MIN_DI_A:
+                events += 1
+                for k, (u0, u1) in enumerate(zip(prev[2], cells)):
+                    r = -(u1 - u0) / di * 1000.0
+                    if -5 < r < 50:              # Ausreisser verwerfen
+                        per.setdefault(k, []).append(r)
+        prev = (ts, cur, cells)
+    out = []
+    for k, vals in sorted(per.items()):
+        vals.sort()
+        med = vals[len(vals) // 2]
+        mod = ids[k // 3] if k // 3 < len(ids) else f"M{k // 3 + 1}"
+        out.append({"id": mod[-5:], "z": k % 3 + 1, "r_mohm": round(med, 2), "n": len(vals)})
+    allr = sorted(c["r_mohm"] for c in out)
+    median = allr[len(allr) // 2] if allr else None
+    for c in out:
+        c["abw_pct"] = round((c["r_mohm"] / median - 1) * 100) if median else None
+    return {"lastspruenge": events, "median_mohm": median, "zellen": out}
 
 
 def compute_sessions(rows, capacity_ah):
@@ -1249,6 +1303,13 @@ def make_handler(state):
                     rows = state.store.query(time.time() - days * 86400)
                     sessions, stats = compute_sessions(rows, state.capacity)
                     return self._json({"sessions": list(reversed(sessions))[:100], "stats": stats, "tage": days})
+                if url.path == "/api/ri":
+                    days = float(q.get("days", ["30"])[0])
+                    rows = state.store.query(time.time() - days * 86400, "ts, current, cells")
+                    with state.lock:
+                        f = state.latest or {}
+                    ids = [m.get("id", "") for m in f.get("modules", [])]
+                    return self._json(dict(internal_resistance(rows, ids), tage=days))
                 if url.path == "/api/update":
                     return self._json(update_info(check=q.get("check", ["0"])[0] == "1"))
                 if url.path == "/api/raw":
@@ -1576,6 +1637,18 @@ def selftest():
     ok &= good
     print(f"  {'OK ' if good else 'FEHLER'}  Fahrten verbinden = {len(fz)} Fahrten, {len(lz)} Ladungen, "
           f"Teile {fz[0]['teile'] if fz else '-'}, Rekuperation {fz[0].get('rekup_kwh') if fz else '-'} kWh (erwartet 2, 0, 2, ~0,22)")
+
+    # Innenwiderstand: Lastsprung 0 -> 100 A, Zelle 2 faellt 0,4 V, die anderen 0,2 V -> 4 bzw. 2 mOhm
+    ri_rows = []
+    for k in range(6):
+        cur = 0.0 if k % 2 == 0 else 100.0
+        u = [3.8 - (0.2 if cur else 0), 3.8 - (0.4 if cur else 0), 3.8 - (0.2 if cur else 0)]
+        ri_rows.append((1000.0 + 10 * k, cur, json.dumps(u)))
+    ri = internal_resistance(ri_rows, ["00-00-b2-61"])
+    rz = {c["z"]: c["r_mohm"] for c in ri["zellen"]}
+    good = rz == {1: 2.0, 2: 4.0, 3: 2.0} and ri["lastspruenge"] == 5
+    ok &= good
+    print(f"  {'OK ' if good else 'FEHLER'}  Innenwiderstand = {rz}, {ri['lastspruenge']} Spruenge (erwartet 2/4/2 mOhm, 5)")
 
     print("Selbsttest", "bestanden" if ok else "FEHLGESCHLAGEN")
     return ok
