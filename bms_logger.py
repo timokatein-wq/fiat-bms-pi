@@ -565,6 +565,16 @@ def estimate_soh(rows, segs, states=None):
     """
     if states is None:
         states = classify(rows)
+    # Nur echtes Laden (>= 10 min oder >= 3 Ah) verwirft eine Messung, nicht Rekuperation bergab
+    real_charge = set()
+    for seg in segs:
+        if seg["state"] != "laden":
+            continue
+        a, b = rows[seg["start"]], rows[seg["end"]]
+        if a[1] is None or b[1] is None:
+            continue
+        if b[0] - a[0] >= CHARGE_MIN_S or b[1] - a[1] >= CHARGE_MIN_AH:
+            real_charge.update(range(seg["start"], seg["end"] + 1))
     ends = {}   # Zeilenindex -> Ruhedauer in s
     for seg in segs:
         if seg["state"] == "ruhe":
@@ -584,7 +594,7 @@ def estimate_soh(rows, segs, states=None):
             continue
         if anchor is None:
             continue
-        if states[i] == "laden":
+        if i in real_charge:
             anchor = None         # Zwischenladen: Messung verworfen
             continue
         if i not in ends or not r[7]:
@@ -623,13 +633,32 @@ def estimate_soh(rows, segs, states=None):
             "guete": "belastbar" if n_gut else "vorlaeufig", "messungen": messungen[-10:]}
 
 
-def compute_sessions(rows, capacity_ah):
-    """rows: (ts, soc_ah, soc_pct, current, vtot, vmin, vmax, avg, delta_mv, tmin, tmax)"""
-    if len(rows) < 2:
-        return [], {}
-    states = classify(rows)
-    segs = segments_from(rows, states)
-    sessions = []
+TRIP_JOIN_S = 9000      # Fahrten mit Pausen < 2,5 h gelten als eine Fahrt (Einkauf hin und zurueck)
+CHARGE_MIN_S = 600      # "laden" erst ab 10 min oder 3 Ah - kuerzere Abschnitte sind Rekuperation (bergab)
+CHARGE_MIN_AH = 3.0
+
+
+def _energy(rows, i0, i1):
+    """Entnommene und rekuperierte Energie (kWh) zwischen zwei Zeilen, aus dem Ah-Zaehler."""
+    out = reg = out_ah = reg_ah = 0.0
+    for p, q in zip(rows[i0:i1], rows[i0 + 1:i1 + 1]):
+        if p[1] is None or q[1] is None:
+            continue
+        d = q[1] - p[1]
+        if abs(d) > 5:            # Zaehlersprung (Reset) ignorieren
+            continue
+        v = q[4] or p[4] or 0
+        if d < 0:
+            out += -d * v / 1000; out_ah += -d
+        else:
+            reg += d * v / 1000; reg_ah += d
+    return out, reg, out_ah, reg_ah
+
+
+def build_sessions(rows, segs, capacity_ah):
+    """Lade- und Fahrtphasen. Fahrtabschnitte mit Pausen < 2,5 h (ohne echtes Laden dazwischen)
+    werden zu einer Fahrt zusammengefasst; kurze 'Lade'-Abschnitte beim Fahren zaehlen als Rekuperation."""
+    parts = []
     for seg in segs:
         if seg["state"] == "ruhe":
             continue
@@ -638,24 +667,69 @@ def compute_sessions(rows, capacity_ah):
             continue
         dur = b[0] - a[0]
         d_ah = b[1] - a[1]
-        if dur < 120 or abs(d_ah) < 0.5:
+        charge = seg["state"] == "laden" and (dur >= CHARGE_MIN_S or d_ah >= CHARGE_MIN_AH)
+        parts.append({"typ": "Laden" if charge else "Fahrt", "i0": seg["start"], "i1": seg["end"],
+                      "t0": a[0], "t1": b[0], "dur": dur, "dah": d_ah})
+
+    sessions = []
+
+    def common(i0, i1, dur):
+        a, b = rows[i0], rows[i1]
+        part = rows[i0:i1 + 1]
+        return {"start": a[0], "end": b[0], "dauer_min": round(dur / 60, 1),
+                "soc_start": a[2], "soc_ende": b[2],
+                "vmin_min": min((r[5] for r in part if r[5]), default=None),
+                "delta_max_mv": max((r[8] for r in part if r[8] is not None), default=None),
+                "tmax": max((r[10] for r in part if r[10] is not None), default=None)}
+
+    def close(group):
+        if not group:
+            return
+        dur = sum(p["dur"] for p in group)
+        out = reg = out_ah = reg_ah = 0.0
+        for p in group:
+            o, r_, oa, ra = _energy(rows, p["i0"], p["i1"])
+            out += o; reg += r_; out_ah += oa; reg_ah += ra
+        net_ah = reg_ah - out_ah                      # negativ = entladen
+        if dur < 120 or abs(net_ah) < 0.5:
+            return
+        s_ = common(group[0]["i0"], group[-1]["i1"], dur)
+        s_.update({"typ": "Fahrt", "ah": round(net_ah, 2),
+                   "prozent": round(net_ah / capacity_ah * 100, 1) if capacity_ah else None,
+                   "kwh": round(-(out - reg), 2), "entnommen_kwh": round(out, 2), "rekup_kwh": round(reg, 2),
+                   "rekup_pct": round(reg / out * 100) if out > 0 else None,
+                   "strom_mittel_a": round(net_ah / (dur / 3600), 1) if dur > 0 else None,
+                   "teile": 1 + sum(1 for x, y in zip(group, group[1:]) if y["t0"] - x["t1"] >= 300), "gesamt_min": round((group[-1]["t1"] - group[0]["t0"]) / 60, 1)})
+        sessions.append(s_)
+
+    group = []
+    for p in parts:
+        if p["typ"] == "Laden":
+            close(group); group = []
+            if p["dur"] < 120 or abs(p["dah"]) < 0.5:
+                continue
+            o, r_, _, _ = _energy(rows, p["i0"], p["i1"])
+            s_ = common(p["i0"], p["i1"], p["dur"])
+            s_.update({"typ": "Laden", "ah": round(p["dah"], 2),
+                       "prozent": round(p["dah"] / capacity_ah * 100, 1) if capacity_ah else None,
+                       "kwh": round(r_ - o, 2),
+                       "strom_mittel_a": round(p["dah"] / (p["dur"] / 3600), 1) if p["dur"] > 0 else None})
+            sessions.append(s_)
             continue
-        part = rows[seg["start"]:seg["end"] + 1]
-        vt = [r[4] for r in part if r[4]]
-        avg_v = sum(vt) / len(vt) if vt else 0
-        sessions.append({
-            "typ": "Laden" if seg["state"] == "laden" else "Fahrt",
-            "start": a[0], "end": b[0],
-            "dauer_min": round(dur / 60, 1),
-            "ah": round(d_ah, 2),
-            "prozent": round(d_ah / capacity_ah * 100, 1) if capacity_ah else None,
-            "kwh": round(d_ah * avg_v / 1000, 2),
-            "soc_start": a[2], "soc_ende": b[2],
-            "strom_mittel_a": round(d_ah / (dur / 3600), 1) if dur > 0 else None,
-            "vmin_min": min((r[5] for r in part if r[5]), default=None),
-            "delta_max_mv": max((r[8] for r in part if r[8] is not None), default=None),
-            "tmax": max((r[10] for r in part if r[10] is not None), default=None),
-        })
+        if group and p["t0"] - group[-1]["t1"] >= TRIP_JOIN_S:
+            close(group); group = []
+        group.append(p)
+    close(group)
+    return sessions
+
+
+def compute_sessions(rows, capacity_ah):
+    """rows: (ts, soc_ah, soc_pct, current, vtot, vmin, vmax, avg, delta_mv, tmin, tmax)"""
+    if len(rows) < 2:
+        return [], {}
+    states = classify(rows)
+    segs = segments_from(rows, states)
+    sessions = build_sessions(rows, segs, capacity_ah)
 
     # Summen und Zyklen ueber alle Messpunkte
     charged = discharged = e_in = e_out = 0.0
@@ -1479,6 +1553,29 @@ def selftest():
         good = p_ok and jm == "delete" and n_park == 1 and wal_gone and r_ok and n_after == 2
         ok &= good
         print(f"  {'OK ' if good else 'FEHLER'}  Parkmodus DB    = Journal {jm}, im Park {n_park} Zeile(n), WAL weg {wal_gone}, danach {n_after}")
+
+    # Fahrten zusammenfassen: Fahrt 10 min, Einkauf 1 h, Rueckfahrt 10 min -> eine Fahrt (2 Teile);
+    # zweite Rueckfahrt nach 3 h Pause -> eigene Fahrt. Bergab 3 min Rekuperation zaehlt nicht als Laden.
+    def r_(t, ah):
+        return (t, ah, round(ah / 90 * 100, 1), 0.0, 225.0, 3.7, 3.7, 3.75, 10, 10, 12)
+    trip, t, ah = [], 2_000_000_000, 70.0
+    for k in range(60):                       # 10 min, -40 A
+        ah -= 40 * 10 / 3600; trip.append(r_(t, ah)); t += 10
+    for k in range(18):                       # 3 min bergab, +20 A
+        ah += 20 * 10 / 3600; trip.append(r_(t, ah)); t += 10
+    t += 3600                                 # 1 h Einkauf (Pi aus)
+    for k in range(60):
+        ah -= 40 * 10 / 3600; trip.append(r_(t, ah)); t += 10
+    t += 3 * 3600                             # 3 h Pause
+    for k in range(60):
+        ah -= 40 * 10 / 3600; trip.append(r_(t, ah)); t += 10
+    ss, _ = compute_sessions(trip, 90)
+    fz = [x for x in ss if x["typ"] == "Fahrt"]
+    lz = [x for x in ss if x["typ"] == "Laden"]
+    good = len(fz) == 2 and not lz and fz[0]["teile"] == 2 and abs(fz[0]["rekup_kwh"] - 0.22) < 0.03
+    ok &= good
+    print(f"  {'OK ' if good else 'FEHLER'}  Fahrten verbinden = {len(fz)} Fahrten, {len(lz)} Ladungen, "
+          f"Teile {fz[0]['teile'] if fz else '-'}, Rekuperation {fz[0].get('rekup_kwh') if fz else '-'} kWh (erwartet 2, 0, 2, ~0,22)")
 
     print("Selbsttest", "bestanden" if ok else "FEHLGESCHLAGEN")
     return ok

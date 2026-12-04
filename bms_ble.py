@@ -216,8 +216,9 @@ def build_response(cmd):
                          for m in f.get("modules", [])]}
     if c == "sess":
         d = http_json("/api/sessions?days=30", timeout=15)
-        keep = ("typ", "start", "end", "dauer_min", "prozent", "kwh", "soc_start", "soc_ende", "strom_mittel_a", "delta_max_mv")
-        return {"c": "sess", "stats": {k: v for k, v in (d.get("stats") or {}).items() if k != "soh_messungen"}, "s": [{k: s.get(k) for k in keep} for s in d.get("sessions", [])[:40]]}
+        keep = ("typ", "start", "end", "dauer_min", "prozent", "kwh", "soc_start", "soc_ende", "strom_mittel_a", "delta_max_mv",
+                "rekup_kwh", "rekup_pct", "teile", "gesamt_min")
+        return {"c": "sess", "stats": {k: v for k, v in (d.get("stats") or {}).items() if k != "soh_messungen"}, "s": [{k: s.get(k) for k in keep if s.get(k) is not None} for s in d.get("sessions", [])[:40]]}
     if c == "hist":
         since = float(cmd.get("since", 0))
         hours = max(0.1, min(24 * 30, (time.time() - since) / 3600)) if since else 24 * 7
