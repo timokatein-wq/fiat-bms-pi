@@ -7,10 +7,10 @@ Holt die Daten vom laufenden Logger (http://127.0.0.1:8080) und stellt sie
 per Bluetooth Low Energy fuer die Android-App bereit. Der Dienst ist
 NUR LESEND: Er kann keine Befehle an das BMS weitergeben.
 
-Protokoll (alle Texte UTF-8, JSON). Nur lesend, einzige Ausnahme: "time" stellt die Systemuhr.
+Protokoll (alle Texte UTF-8, JSON). Nur lesend. Ausnahmen: "time" stellt die Systemuhr; "wifi_connect" wechselt zu einem bereits gespeicherten WLAN.
   Service   6f9a0001-5c2b-4b8e-9f1a-3d7e2a6c4b10
   LIVE      6f9a0002-...  read/notify  kompakte Live-Werte (alle 5 s)
-  CMD       6f9a0003-...  write        {"c":"cells"} | {"c":"sess"} | {"c":"stat"} | {"c":"hist","since":<unix>} | {"c":"time","t":<unix>}
+  CMD       6f9a0003-...  write        {"c":"cells"} | {"c":"sess"} | {"c":"stat"} | {"c":"wifi"} | {"c":"wifi_connect","n":<gespeichertes WLAN>} | {"c":"hist","since":<unix>} | {"c":"time","t":<unix>}
   DATA      6f9a0004-...  notify       Antwort in Paketen: "<id>|<nr>|<anzahl>|<teil>"
 
 Aufruf:  python3 bms_ble.py          (laeuft als Dienst fiat-bms-ble)
@@ -137,10 +137,74 @@ def set_clock(t):
     return {"c": "time", "set": True, "diff": diff}
 
 
+# ---------------------------------------------------------------------------
+# WLAN (Ausnahme von "nur lesend", Entscheidung Timo 04.12.2026):
+# Netze in Reichweite anzeigen und zu einem BEREITS GESPEICHERTEN WLAN wechseln.
+# Keine Passwoerter ueber Bluetooth, kein Anlegen/Loeschen von Netzen, kein Pfad zum BMS.
+# ---------------------------------------------------------------------------
+
+def nm(args, timeout=20):
+    r = subprocess.run(["nmcli", "-t", "--escape", "no"] + args, capture_output=True, text=True, timeout=timeout)
+    return r.stdout
+
+
+def saved_wifi():
+    """{Profilname: SSID} der gespeicherten WLANs."""
+    out = {}
+    for line in nm(["-f", "NAME,TYPE", "connection", "show"]).splitlines():
+        name, _, typ = line.rpartition(":")
+        if typ == "802-11-wireless" and name:
+            ssid = nm(["-g", "802-11-wireless.ssid", "connection", "show", name]).strip()
+            out[name] = ssid or name
+    return out
+
+
+def wifi_status():
+    saved = saved_wifi()
+    by_ssid = {v: k for k, v in saved.items()}
+    active = ""
+    for line in nm(["-f", "NAME,TYPE,DEVICE", "connection", "show", "--active"]).splitlines():
+        parts = line.rsplit(":", 2)
+        if len(parts) == 3 and parts[1] == "802-11-wireless":
+            active = parts[0]
+    ip = ""
+    for line in nm(["-f", "IP4.ADDRESS", "device", "show", "wlan0"]).splitlines():
+        if ":" in line:
+            ip = line.split(":", 1)[1].split("/")[0]
+            break
+    nets = {}
+    for line in nm(["-f", "SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "yes"], timeout=30).splitlines():
+        parts = line.rsplit(":", 2)
+        if len(parts) != 3 or not parts[0]:
+            continue
+        ssid, sig, sec = parts
+        sig = int(sig) if sig.isdigit() else 0
+        if ssid not in nets or sig > nets[ssid]["s"]:
+            nets[ssid] = {"ssid": ssid, "s": sig, "sec": sec or "offen", "saved": by_ssid.get(ssid)}
+    lst = sorted(nets.values(), key=lambda n: (n["saved"] is None, -n["s"]))[:20]
+    return {"c": "wifi", "active": active, "ip": ip, "nets": lst, "saved": sorted(saved.keys())}
+
+
+def wifi_connect(name):
+    saved = saved_wifi()
+    if name not in saved:
+        return {"c": "wifi_connect", "ok": False, "err": "Nur gespeicherte WLANs (neue per wlan-add.sh am Pi eintragen)"}
+    if os.path.exists("/run/fiat-bms/park"):
+        return {"c": "wifi_connect", "ok": False, "err": "Parkmodus - erst mit Strom"}
+    # im Hintergrund: Bluetooth bleibt verbunden, WLAN wechselt (einige Sekunden)
+    subprocess.Popen(["nmcli", "connection", "up", "id", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    log.info("WLAN-Wechsel angefordert: %s", name)
+    return {"c": "wifi_connect", "ok": True, "n": name}
+
+
 def build_response(cmd):
     c = cmd.get("c")
     if c == "time":
         return set_clock(cmd.get("t"))
+    if c == "wifi":
+        return wifi_status()
+    if c == "wifi_connect":
+        return wifi_connect(str(cmd.get("n", "")))
     if c == "stat":
         # Diagnose wie in der Weboberflaeche (nur lesend)
         d = http_json("/api/live")
