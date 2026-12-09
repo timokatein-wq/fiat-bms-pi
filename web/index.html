@@ -183,7 +183,7 @@ a.btn { display: inline-block; margin-top: 8px; padding: 8px 12px; border-radius
   <div class="chart"><div class="ttl">Ladezustand <span>%</span></div><canvas id="c_soc"></canvas><div class="tip"></div></div>
   <div class="chart"><div class="ttl">Zellabweichung (max − min) <span>mV</span></div><canvas id="c_delta"></canvas><div class="tip"></div></div>
   <div class="chart"><div class="ttl">Gesamtspannung <span>V</span></div><canvas id="c_vtot"></canvas><div class="tip"></div></div>
-  <div class="chart"><div class="ttl">Strom (LEM) <span>A</span></div><canvas id="c_cur"></canvas><div class="tip"></div></div>
+  <div class="chart"><div class="ttl">Strom (+ Laden / − Entladen) <span>A</span></div><canvas id="c_cur"></canvas><div class="tip"></div></div>
 </div>
 
 <h2>Statistik (30 Tage)</h2>
@@ -214,7 +214,7 @@ a.btn { display: inline-block; margin-top: 8px; padding: 8px 12px; border-radius
   <div class="note">Lädt die neueste Version aus dem GitHub-Repo fiat-bms-pi (Pi braucht Internet, also Heim-WLAN), prüft den Selbsttest und installiert. Einstellungen in config.ini bleiben erhalten. Dauer ca. 1–2 min.</div>
   <pre id="updlog" style="display:none"></pre>
 </details>
-<p class="note">Strom-Vorzeichen noch unbestätigt: Lade- und Fahrphasen werden aus dem Ah-Zähler des BMS erkannt, nicht aus dem Vorzeichen.</p>
+<p class="note">Strom: Laden wird positiv, Entladen negativ angezeigt (das BMS selbst meldet es umgekehrt). Lade- und Fahrphasen werden aus dem Ah-Zähler des BMS erkannt.</p>
 
 <script>
 "use strict";
@@ -276,8 +276,10 @@ function renderLive(d) {
   $("socbar").style.width = Math.max(0, Math.min(100, f.soc_pct || 0)) + "%";
   $("vtot").textContent = fmt(f.vtot, 1) + " V";
   $("vavg").textContent = "Ø Zelle " + fmt(f.avg, 3) + " V";
-  $("cur").textContent = fmt(f.current, 1) + " A";
-  $("pow").textContent = (f.current !== undefined && f.vtot) ? fmt(f.current * f.vtot / 1000, 2) + " kW" : "–";
+  // Anzeige: Laden positiv, Entladen negativ (das BMS meldet Entladen positiv)
+  const iDisp = f.current === undefined ? undefined : -f.current;
+  $("cur").textContent = (iDisp > 0.5 ? "+" : "") + fmt(iDisp, 1) + " A";
+  $("pow").textContent = (iDisp !== undefined && f.vtot) ? (iDisp > 0.5 ? "+" : "") + fmt(iDisp * f.vtot / 1000, 2) + " kW · " + (iDisp > 0.5 ? "lädt" : iDisp < -0.5 ? "entlädt" : "Ruhe") : "–";
   $("delta").textContent = fmt(f.delta_mv, 0) + " mV";
   $("deltast").innerHTML = deltaBadge(f.delta_mv);
   // Gross immer die KAELTESTE Messstelle (Laden nur 0…40 °C), mit Modul
@@ -449,6 +451,7 @@ setupChart("c_cur", "current", "A", 1);
 async function loadHistory() {
   try {
     const d = await getJSON("/api/history?hours=" + hours);
+    if (d.current) d.current = d.current.map(v => v === null ? null : -v);   // Laden positiv
     for (const ch of Object.values(charts)) { ch.data = d; draw(ch); }
   } catch (e) { /* ignore */ }
 }
