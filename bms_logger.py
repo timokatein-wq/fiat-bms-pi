@@ -57,7 +57,7 @@ bytesize = 8
 parity = N
 stopbits = 1
 poll_command =
-poll_interval = 5
+poll_interval = 2
 
 [battery]
 capacity_ah = 90

@@ -40,7 +40,7 @@ CMD_UUID = "6f9a0003-5c2b-4b8e-9f1a-3d7e2a6c4b10"
 DATA_UUID = "6f9a0004-5c2b-4b8e-9f1a-3d7e2a6c4b10"
 LOCAL_NAME = "Fiat-BMS"
 CHUNK = 160          # Nutzdaten je Paket (passt bei MTU >= 185)
-LIVE_PERIOD_MS = 5000
+LIVE_PERIOD_MS = 2000   # Live-Werte an die App alle 2 s (Entscheidung Timo 09.12.2026)
 
 BLUEZ = "org.bluez"
 GATT_MANAGER = "org.bluez.GattManager1"

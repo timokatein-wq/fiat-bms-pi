@@ -26,6 +26,11 @@ if [ ! -f "$DEST/config.ini" ]; then
   cp "$SRC_DIR/config.ini" "$DEST/"
 else
   echo "    vorhandene config.ini bleibt erhalten"
+  # Abfragetakt 5 s -> 2 s (Entscheidung Timo 09.12.2026); nur den alten Standardwert umstellen
+  if grep -q '^poll_interval *= *5 *$' "$DEST/config.ini"; then
+    sed -i 's/^poll_interval *= *5 *$/poll_interval = 2/' "$DEST/config.ini"
+    echo "    config.ini: poll_interval 5 -> 2 s"
+  fi
   if ! grep -q '^\[park\]' "$DEST/config.ini"; then
     printf '\n[park]\n# Parkmodus: so lange (Sekunden) muss der Strom weg sein, bevor der Pi parkt.\n# Nach Aenderung:  sudo systemctl restart fiat-bms-park\ndebounce_s = 120\n' >> "$DEST/config.ini"
     echo "    config.ini: Abschnitt [park] ergaenzt (debounce_s = 120)"
