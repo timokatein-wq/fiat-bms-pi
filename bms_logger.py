@@ -80,6 +80,11 @@ v_cell_max = 4.20
 t_max = 70
 soc_min_pct = 15
 soc_premin_pct = 18
+
+[nutz]
+# Nutzbarer Ladezustand: 0 % = ab hier erreicht die schwaechste Zelle bei i_ref (A) die Grenze u_grenze (V)
+i_ref = 100
+u_grenze = 3.0
 """
 
 
@@ -858,6 +863,108 @@ def add_charge_eta(frame, hist, capacity_ah):
     frame["eta_bal_max_min"] = BALANCING_MAX_MIN
 
 
+# ---------------------------------------------------------------------------
+# Nutzbarer Ladezustand (wie weit komme ich wirklich?)
+# ---------------------------------------------------------------------------
+# Modell schwaechste Zelle unter Last:  vmin = U0(SOC) - R(T) * I
+#   U0(SOC): Ruhespannung der schwaechsten Zelle ueber dem BMS-SOC (gelernt aus Ruhepunkten)
+#   R(T):    wirksamer Innenwiderstand der schwaechsten Zelle je Temperaturband (gelernt aus Lastpunkten)
+# Untergrenze = BMS-SOC, ab dem vmin bei NUTZ i_ref unter u_grenze faellt (mind. SOCMin 15 %).
+# Startwerte aus der Auswertung der App-CSV 09.11.–16.12.2026 (2539 Punkte, Temperatur = tmax).
+NUTZ_U0_START = [(0, 3.217), (5, 3.317), (10, 3.377), (20, 3.437), (30, 3.487), (40, 3.537), (47.5, 3.582),
+                 (57.5, 3.619), (62.5, 3.652), (67.5, 3.688), (72.5, 3.75), (77.5, 3.807), (82.5, 3.824),
+                 (87.5, 3.947), (97.5, 3.967), (100, 4.09)]
+NUTZ_BANDS = [(-40, 0, 9.0), (0, 5, 7.6), (5, 10, 6.0), (10, 15, 4.2), (15, 20, 3.3), (20, 70, 3.0)]  # tmin (CSV hatte nur tmax: ca. 3 K verschoben), mOhm
+NUTZ_REST_A = 1.5        # Ruhepunkt: |I| < 1,5 A, auch der vorige Punkt
+NUTZ_LOAD_A = 40.0       # Lastpunkt: I > 40 A (Entladen positiv)
+NUTZ_MIN_REST = 3        # Ruhepunkte je 5-%-Band, damit es den Startwert ersetzt
+NUTZ_MIN_LOAD = 20       # Lastpunkte je Temperaturband
+NUTZ_KWH_V = 222.0       # mittlere Packspannung fuer kWh (60 x 3,7 V)
+
+
+def _interp(curve, x):
+    if x <= curve[0][0]:
+        return curve[0][1]
+    for (a, va), (b, vb) in zip(curve, curve[1:]):
+        if a <= x <= b:
+            return va + (x - a) / (b - a) * (vb - va) if b > a else vb
+    return curve[-1][1]
+
+
+def learn_nutz(rows):
+    """rows: (ts, soc_pct, current, vmin, tmin, tmax). Liefert Modell {u0, r_bands, quelle, n_ruhe, n_last}."""
+    u0_bins, n_rest = {}, 0
+    for p, r in zip(rows, rows[1:]):
+        s, i, v = r[1], r[2], r[3]
+        if None in (s, i, v, p[2]) or s >= 99.5 or r[0] - p[0] > 900:
+            continue
+        if abs(i) < NUTZ_REST_A and abs(p[2]) < NUTZ_REST_A:
+            u0_bins.setdefault(int(s // 5 * 5), []).append(v)
+            n_rest += 1
+    learned_pts = {}
+    for b, vs in u0_bins.items():
+        if len(vs) >= NUTZ_MIN_REST:
+            vs.sort()
+            learned_pts[b + 2.5] = vs[len(vs) // 2]
+    learned = len(learned_pts)
+    curve = dict(learned_pts)
+    for x, v in NUTZ_U0_START:              # Startwerte nur, wo sie den gelernten nicht widersprechen
+        if x in curve or any((lx < x and lv > v) or (lx > x and lv < v) for lx, lv in learned_pts.items()):
+            continue
+        curve[x] = v
+    pts, m = [], 0.0
+    for x in sorted(curve):                     # monoton steigend erzwingen
+        m = max(m, curve[x])
+        pts.append((x, m))
+    u0 = pts
+    r_bands, n_load = [], 0
+    by = {}
+    for r in rows:
+        s, i, v = r[1], r[2], r[3]
+        t = r[4] if r[4] is not None else r[5]
+        if None in (s, i, v, t) or i <= NUTZ_LOAD_A or s >= 99:
+            continue
+        rr = (_interp(u0, s) - v) / i * 1000.0
+        if 0.2 < rr < 40:
+            for k, (lo, hi, _) in enumerate(NUTZ_BANDS):
+                if lo <= t < hi:
+                    by.setdefault(k, []).append(rr)
+                    n_load += 1
+    for k, (lo, hi, start) in enumerate(NUTZ_BANDS):
+        vs = sorted(by.get(k, []))
+        r_bands.append((lo, hi, vs[len(vs) // 2] if len(vs) >= NUTZ_MIN_LOAD else start, len(vs)))
+    quelle = "gelernt" if learned or any(b[3] >= NUTZ_MIN_LOAD for b in r_bands) else "Startwerte"
+    return {"u0": u0, "r_bands": r_bands, "quelle": quelle, "n_ruhe": n_rest, "n_last": n_load}
+
+
+def nutz_r(model, t):
+    """Innenwiderstand (mOhm) bei Temperatur t: zwischen den Bandmitten linear interpoliert."""
+    mids = [((max(lo, -15) + min(hi, 35)) / 2, r) for lo, hi, r, _ in model["r_bands"]]
+    return _interp(mids, t)
+
+
+def nutz_floor(model, t, i_ref, u_lim, soc_min=15.0):
+    r = nutz_r(model, t) / 1000.0
+    for s10 in range(0, 1001):
+        s = s10 / 10.0
+        if _interp(model["u0"], s) - r * i_ref >= u_lim:
+            return max(soc_min, s)
+    return 100.0
+
+
+def add_nutz(frame, model, i_ref, u_lim, capacity_ah):
+    soc = frame.get("soc_pct")
+    t = frame.get("tmin") if frame.get("tmin") is not None else frame.get("tmax")
+    if soc is None or t is None or not model:
+        return
+    fl = nutz_floor(model, t, i_ref, u_lim)
+    frame["soc_grenze"] = round(fl, 1)
+    frame["soc_nutz"] = round(max(0.0, min(100.0, (soc - fl) / (100.0 - fl) * 100.0)) if fl < 100 else 0.0, 1)
+    frame["nutz_kwh"] = round(max(0.0, soc - fl) / 100.0 * capacity_ah * NUTZ_KWH_V / 1000.0, 2)
+    frame["nutz_r_mohm"] = round(nutz_r(model, t), 1)
+    frame["nutz_quelle"] = model["quelle"]
+
+
 PARK_DIR = "/run/fiat-bms"            # tmpfs, wird von bms_park.py (root) angelegt
 PARK_FLAG = os.path.join(PARK_DIR, "park")
 PARK_STATUS = os.path.join(PARK_DIR, "status")
@@ -924,9 +1031,21 @@ class State:
         self.sample_interval = cfg.getfloat("logging", "sample_interval")
         self.poll_command = cfg.get("serial", "poll_command").strip()
         self.started = time.time()
+        self.nutz_iref = cfg.getfloat("nutz", "i_ref", fallback=100.0)
+        self.nutz_ulim = cfg.getfloat("nutz", "u_grenze", fallback=3.0)
+        self.nutz_model = learn_nutz([])         # Startwerte, bis gelernt ist
+
+    def refresh_nutz(self):
+        """Modell aus den letzten 30 Tagen lernen (Hintergrund, alle 15 min; nur lesen)."""
+        try:
+            rows = self.store.query(time.time() - 30 * 86400, "ts, soc_pct, current, vmin, tmin, tmax")
+            self.nutz_model = learn_nutz(rows)
+        except Exception as e:  # noqa
+            log.error("Nutzbarer SOC: %s", e)
 
     def on_frame(self, frame):
         add_charge_eta(frame, self.ah_hist, self.capacity)
+        add_nutz(frame, self.nutz_model, self.nutz_iref, self.nutz_ulim, self.capacity)
         with self.lock:
             self.latest = frame
         # Auch speichern, wenn die Uhr zurueckgesprungen ist (Pi ohne Echtzeituhr, Uhrzeit vom Handy)
@@ -1312,6 +1431,15 @@ def make_handler(state):
                     return self._json(dict(internal_resistance(rows, ids), tage=days))
                 if url.path == "/api/update":
                     return self._json(update_info(check=q.get("check", ["0"])[0] == "1"))
+                if url.path == "/api/nutz":
+                    m = state.nutz_model
+                    return self._json({"quelle": m["quelle"], "n_ruhe": m["n_ruhe"], "n_last": m["n_last"],
+                                       "i_ref": state.nutz_iref, "u_grenze": state.nutz_ulim,
+                                       "u0": [[round(a, 1), round(b, 3)] for a, b in m["u0"]],
+                                       "r_baender": [{"t_von": lo, "t_bis": hi, "r_mohm": round(r, 2), "n": n}
+                                                     for lo, hi, r, n in m["r_bands"]],
+                                       "grenze_je_temp": {str(t): nutz_floor(m, t, state.nutz_iref, state.nutz_ulim)
+                                                          for t in (-5, 0, 5, 10, 15, 20, 25)}})
                 if url.path == "/api/raw":
                     with state.lock:
                         raw = list(state.raw)[-300:]
@@ -1650,6 +1778,27 @@ def selftest():
     ok &= good
     print(f"  {'OK ' if good else 'FEHLER'}  Innenwiderstand = {rz}, {ri['lastspruenge']} Spruenge (erwartet 2/4/2 mOhm, 5)")
 
+    # Nutzbarer SOC: Startwerte, 10 °C -> R 6,65 mOhm (zwischen 7,5 und 5,8), Grenze bei 100 A / 3,0 V
+    m0 = learn_nutz([])
+    fl10 = nutz_floor(m0, 10.0, 100, 3.0)
+    fl25 = nutz_floor(m0, 25.0, 100, 3.0)
+    fr = {"soc_pct": 70.0, "tmin": 25.0}
+    add_nutz(fr, m0, 100, 3.0, 90)
+    good = m0["quelle"] == "Startwerte" and 25 < fl10 < 50 and fl25 == 15.0 and fr["soc_nutz"] == round((70 - 15) / 85 * 100, 1)
+    ok &= good
+    print(f"  {'OK ' if good else 'FEHLER'}  Nutzbarer SOC   = Grenze 10 °C {fl10} %, 25 °C {fl25} %, nutzbar {fr.get('soc_nutz')} %  (erwartet 25–50 / 15 / 64,7)")
+    # Lernen: Ruhepunkte 60 % = 3,60 V, Lastpunkte 12 °C: 100 A -> vmin 3,0 V (R = 6 mOhm)
+    lr = []
+    for k in range(10):
+        lr.append((1000.0 + 20 * k, 62.0, 0.5, 3.60, 12.0, 14.0))
+    for k in range(30):
+        lr.append((2000.0 + 20 * k, 62.0, 100.0, 3.00, 12.0, 14.0))
+    m1 = learn_nutz(lr)
+    r12 = [b for b in m1["r_bands"] if b[0] == 10][0]
+    good = m1["quelle"] == "gelernt" and abs(r12[2] - 6.0) < 0.05 and r12[3] == 30
+    ok &= good
+    print(f"  {'OK ' if good else 'FEHLER'}  Nutz lernen     = R(10–15 °C) {round(r12[2], 2)} mOhm aus {r12[3]} Punkten  (erwartet 6,0 / 30)")
+
     print("Selbsttest", "bestanden" if ok else "FEHLGESCHLAGEN")
     return ok
 
@@ -1692,6 +1841,13 @@ def main():
             if want != state.parked:
                 state.set_park(want, "Merker " + ("gesetzt" if want else "entfernt"))
     threading.Thread(target=park_watch, daemon=True).start()
+
+    def nutz_loop():
+        time.sleep(20)
+        while True:
+            state.refresh_nutz()
+            time.sleep(900)
+    threading.Thread(target=nutz_loop, daemon=True).start()
 
     if args.demo:
         prefill_demo_history(store, state.capacity)

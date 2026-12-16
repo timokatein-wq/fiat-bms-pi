@@ -94,13 +94,25 @@ def compact_live():
         "tn": r(f.get("tmin"), 1), "tx": r(f.get("tmax"), 1), "nc": f.get("temps_nc"),
         "tnm": temp_module(f, min), "txm": temp_module(f, max),
         "mxr": f.get("vmax_ref"), "tl": r(f.get("tl"), 3),
-        "cy": f.get("ciclo"), "m": (f.get("mode") or "")[:40], "fc": f.get("fine_carica"),
+        "cy": f.get("ciclo"), "m": (f.get("mode") or "")[:26], "fc": f.get("fine_carica"),
         "t": int(f.get("ts", time.time())),
         "al": f.get("alarm"), "tc": r(f.get("totc"), 3), "til": r(f.get("til"), 3),
         "eta": f.get("eta_min"), "la": f.get("lade_a"),
-        "park": park or None, "usv": st.get("usv_status") if st.get("usv_status") == "USV-Board ohne Eingang" else None,
+        "sn": r(f.get("soc_nutz"), 1), "sg": r(f.get("soc_grenze"), 1), "nk": r(f.get("nutz_kwh"), 2),
+        "park": park or None, "usv": 1 if st.get("usv_status") == "USV-Board ohne Eingang" else None,
     }
-    return {k: v for k, v in out.items() if v not in (None, "")}
+    out = {k: v for k, v in out.items() if v not in (None, "")}
+    # Ein Notify muss in ein ATT-Paket passen (MTU 247 -> 244 Byte), sonst kommt es abgeschnitten an.
+    # Unwichtige Felder zuerst weglassen, bis es passt.
+    for k in LIVE_DROP_ORDER:
+        if len(to_bytes(out)) <= LIVE_MAX_BYTES:
+            break
+        out.pop(k, None)
+    return out
+
+
+LIVE_MAX_BYTES = 240
+LIVE_DROP_ORDER = ["mxr", "fc", "tl", "txm", "tc", "cy", "nc", "tx", "mx", "age", "la", "sg", "tnm", "mnr"]
 
 
 TIME_MIN = 1767225600     # 01.01.2026
