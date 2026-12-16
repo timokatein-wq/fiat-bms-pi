@@ -20,10 +20,12 @@
   --muted: #a09f95;
   --series: #3987e5;
   --series-fill: rgba(57,135,229,.16);
+  --series-2: #ec835a;
   --good: #0ca30c;
   --warning: #fab219;
   --serious: #ec835a;
   --critical: #d03b3b;
+  --chip-good-bg: rgba(12,163,12,.20);
   --chip-warn-bg: rgba(250,178,25,.16);
   --chip-ser-bg: rgba(236,131,90,.20);
   --chip-crit-bg: rgba(208,59,59,.22);
@@ -41,6 +43,9 @@
     --muted: #64635d;
     --series: #2a78d6;
     --series-fill: rgba(42,120,214,.12);
+    --series-2: #c2410c;
+    --good: #0b7a0b;
+    --chip-good-bg: rgba(12,163,12,.18);
     --chip-warn-bg: rgba(250,178,25,.22);
     --chip-ser-bg: rgba(236,131,90,.22);
     --chip-crit-bg: rgba(208,59,59,.15);
@@ -48,7 +53,7 @@
 }
 * { box-sizing: border-box; }
 :focus-visible { outline: 3px solid var(--series); outline-offset: 2px; border-radius: 6px; }
-button, .btn, summary, .chip { touch-action: manipulation; }
+button, .btn, summary, .chip, a { touch-action: manipulation; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 svg.i { width: 1.1em; height: 1.1em; vertical-align: -.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
@@ -58,22 +63,50 @@ body {
   max-width: 980px; margin: 0 auto;
   -webkit-text-size-adjust: 100%;
 }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 8px; }
 h1 { font-size: 18px; margin: 0; letter-spacing: .01em; }
 h1 small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
-h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); margin: 26px 0 10px; font-weight: 600; }
+h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); margin: 22px 0 10px; font-weight: 600; }
+h3 { font-size: 15px; margin: 18px 0 8px; font-weight: 650; }
+p { margin: 8px 0; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .pill.live .dot { background: var(--good); box-shadow: 0 0 0 3px rgba(12,163,12,.25); }
 .pill.stale .dot { background: var(--warning); }
 .pill.off .dot { background: var(--critical); }
 
+/* Tab-Leiste */
+.tabs { position: sticky; top: 0; z-index: 20; display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; background: var(--bg); margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); padding: 0 max(4px, env(safe-area-inset-left)); border-bottom: 1px solid var(--line); }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 6px; color: var(--text-2); text-decoration: none; font-size: 14px; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs a[aria-current="page"] { color: var(--text); font-weight: 650; border-bottom-color: var(--series); }
+.tabs a:hover { color: var(--text); }
+.tabs a:focus-visible { outline-offset: -3px; }
+.pane[hidden], [hidden] { display: none !important; }
+.pane:focus { outline: none; }
+
 .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
 @media (min-width: 720px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+.tiles.four { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 720px) { .tiles.four { grid-template-columns: repeat(4, 1fr); } }
 .tile { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
 .tile.hero { grid-column: span 2; }
 @media (min-width: 720px) { .tile.hero { grid-column: span 1; } }
 .tile .eta { font-size: 13px; color: var(--text-2); margin-top: 6px; display: none; }
+.tile .lbl { font-size: 12px; color: var(--muted); }
+.tile .val { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.tile.hero .val { font-size: 34px; }
+.tile .sub { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+a.tile { display: block; color: inherit; text-decoration: none; }
+
+/* Gesundheitskacheln */
+.ht { border-left: 5px solid var(--line); }
+.ht.ok { border-left-color: var(--good); }
+.ht.warn { border-left-color: var(--warning); }
+.ht.ser { border-left-color: var(--serious); }
+.ht.crit { border-left-color: var(--critical); }
+.ht .val { font-size: 23px; }
+.ht .status-line { margin: 3px 0; }
 
 /* Live-Karte */
 .live { background: var(--surface); border-radius: var(--radius); padding: 14px; }
@@ -100,75 +133,143 @@ h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: v
 .live .kv div { min-width: 0; }
 .live .kv .lbl { font-size: 12px; color: var(--muted); }
 .live .kv .v { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.alert { display: none; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; font-size: 14px; font-weight: 600; background: var(--chip-crit-bg); box-shadow: inset 0 0 0 2px var(--critical); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
-.tile .lbl { font-size: 12px; color: var(--muted); }
-.tile .val { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.tile.hero .val { font-size: 34px; }
-.tile .sub { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.alert { display: none; border-radius: var(--radius); padding: 12px 14px; margin: 10px 0 0; font-size: 14px; font-weight: 600; background: var(--chip-crit-bg); box-shadow: inset 0 0 0 2px var(--critical); }
+.alert.info { background: var(--chip-warn-bg); box-shadow: inset 0 0 0 1px var(--warning); font-weight: 500; }
+.alert.show { display: block; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 .bar { height: 6px; background: var(--surface-2); border-radius: 3px; margin-top: 8px; overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--series); border-radius: 3px; }
 
-.status-line { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text-2); margin-top: 4px; }
-.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text); }
-.badge.good { background: rgba(12,163,12,.18); }
+.status-line { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--text-2); margin-top: 4px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text); background: var(--surface-2); }
+.badge.good { background: var(--chip-good-bg); }
 .badge.warn { background: var(--chip-warn-bg); }
 .badge.ser { background: var(--chip-ser-bg); }
 .badge.crit { background: var(--chip-crit-bg); }
 
-.sub, .t, dd { overflow-wrap: anywhere; }
-.card { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; }
+.sub, .t, dd, .tile .val { overflow-wrap: anywhere; }
+.card { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; margin-top: 10px; }
+.card > :first-child { margin-top: 0; }
 .cells { width: 100%; border-collapse: separate; border-spacing: 0 3px; font-variant-numeric: tabular-nums; }
 .cells th { font-size: 12px; color: var(--muted); font-weight: 500; text-align: left; padding: 0 4px 2px; }
 .cells td { padding: 0 3px; }
-.cells td.m { color: var(--text-2); font-size: 13px; width: 1%; white-space: nowrap; padding-right: 8px; }
-.chip { display: block; text-align: center; padding: 7px 2px; min-height: 32px; cursor: pointer; border-radius: 7px; background: var(--surface-2); font-size: 14px; position: relative; }
+.cells td.m { color: var(--text-2); font-size: 13px; width: 1%; white-space: nowrap; padding-right: 8px; line-height: 1.2; }
+.cells td.m small { display: block; font-size: 11.5px; color: var(--muted); }
+.chip { display: block; width: 100%; border: 0; color: var(--text); font-family: inherit; text-align: center; padding: 7px 2px; min-height: 44px; cursor: pointer; border-radius: 7px; background: var(--surface-2); font-size: 14px; position: relative; font-variant-numeric: tabular-nums; }
+.chip.good { background: var(--chip-good-bg); }
 .chip.warn { background: var(--chip-warn-bg); }
 .chip.ser { background: var(--chip-ser-bg); box-shadow: inset 0 0 0 1.5px var(--serious); }
 .chip.crit { background: var(--chip-crit-bg); box-shadow: inset 0 0 0 1.5px var(--critical); }
+.chip.sel { outline: 3px solid var(--text); outline-offset: 1px; }
+.chip.kn { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 2px; }
 .chip .ar { font-size: 10px; margin-left: 2px; }
 .chip.ext::after { content: attr(data-tag); position: absolute; top: -6px; right: -2px; font-size: 9px; font-weight: 700; background: var(--text); color: var(--bg); border-radius: 4px; padding: 0 3px; line-height: 13px; }
 .t { font-size: 12.5px; color: var(--text-2); text-align: right; }
-.t.nc { color: var(--muted); }
-.legend { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: 12px; color: var(--text-2); margin-top: 10px; }
+.t.nc, .nc { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-2); margin-top: 10px; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .sw { width: 14px; height: 14px; border-radius: 4px; background: var(--surface-2); display: inline-block; }
+.sw.good { background: var(--chip-good-bg); }
 .sw.warn { background: var(--chip-warn-bg); }
 .sw.ser { background: var(--chip-ser-bg); box-shadow: inset 0 0 0 1.5px var(--serious); }
 .sw.crit { background: var(--chip-crit-bg); box-shadow: inset 0 0 0 1.5px var(--critical); }
-#celldetail { font-size: 13px; color: var(--text-2); min-height: 20px; margin-top: 6px; }
+.detail { font-size: 13.5px; color: var(--text-2); min-height: 20px; }
+.detail b { color: var(--text); }
 
-.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
-.seg button { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 14px; min-height: 44px; min-width: 52px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
-.seg button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; max-width: 100%; }
+.seg button, .seg a { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 14px; min-height: 44px; min-width: 52px; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.seg button.on, .seg a[aria-current="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; margin-top: 10px; }
 .charts { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 10px; }
 @media (min-width: 720px) { .charts { grid-template-columns: 1fr 1fr; } }
-.chart { background: var(--surface); border-radius: var(--radius); padding: 10px 12px 6px; position: relative; }
+.chart { background: var(--surface); border-radius: var(--radius); padding: 10px 12px 6px; position: relative; min-width: 0; }
 .chart .ttl { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
-.chart .ttl span { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
-.chart canvas { width: 100%; height: 150px; display: block; touch-action: pan-y; }
+.chart .ttl span { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.chart .lg { font-size: 12px; color: var(--text-2); display: flex; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+.chart .lg i { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--series); vertical-align: middle; margin-right: 4px; }
+.chart .lg i.d { border-top: 3px dashed var(--series-2); }
+.chart canvas { width: 100%; height: 160px; display: block; touch-action: pan-y; }
+.chart canvas.tall { height: 190px; }
 .tip { position: absolute; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); display: none; font-variant-numeric: tabular-nums; z-index: 2; }
 
-.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-@media (min-width: 720px) { .stats { grid-template-columns: repeat(4, 1fr); } }
 .sess { display: grid; gap: 8px; }
 .s { background: var(--surface); border-radius: var(--radius); padding: 10px 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: center; }
 .s .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; background: var(--surface-2); grid-row: span 2; }
 .s .h { font-weight: 600; font-size: 14px; }
-.s .d { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.s .d { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; grid-column: 2 / span 2; }
 .s .r { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
 .s .r small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
-.empty { color: var(--muted); font-size: 14px; padding: 14px; background: var(--surface); border-radius: var(--radius); }
+.empty { color: var(--text-2); font-size: 14px; padding: 14px; background: var(--surface); border-radius: var(--radius); margin-top: 10px; }
+.empty b { color: var(--text); }
 
-details { background: var(--surface); border-radius: var(--radius); padding: 10px 14px; margin-top: 10px; }
+details { background: var(--surface); border-radius: var(--radius); padding: 2px 14px 10px; margin-top: 10px; }
 summary { cursor: pointer; font-weight: 600; font-size: 14px; min-height: 44px; display: flex; align-items: center; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 10px 0; }
 dt { color: var(--muted); }
-dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-all; }
+dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-word; }
 pre { background: var(--bg); color: var(--text-2); border-radius: 10px; padding: 10px; font-size: 11.5px; line-height: 1.35; overflow: auto; max-height: 340px; margin: 8px 0 0; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; margin: 8px 8px 0 0; padding: 8px 14px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); text-decoration: none; font: inherit; font-size: 14px; cursor: pointer; }
 .note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
-.hint { background: var(--chip-warn-bg); border-radius: var(--radius); padding: 10px 14px; font-size: 14px; margin-bottom: 12px; display: none; box-shadow: inset 0 0 0 1px var(--warning); }
+.hint { background: var(--chip-warn-bg); border-radius: var(--radius); padding: 10px 14px; font-size: 14px; margin-top: 10px; display: none; box-shadow: inset 0 0 0 1px var(--warning); }
+
+/* Tabellen */
+.tw { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+table.dt { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+table.dt th, table.dt td { padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.dt th:first-child, table.dt td:first-child { text-align: left; }
+table.dt th { font-size: 12px; font-weight: 600; color: var(--muted); }
+table.dt th button { all: unset; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; font-weight: 600; padding: 0 2px; }
+table.dt th button:focus-visible { outline: 3px solid var(--series); }
+table.dt th[aria-sort] button { color: var(--text); }
+table.dt td.wrap { white-space: normal; }
+
+/* Grenzwert-Zeilen */
+.lim-row { background: var(--surface); border-radius: var(--radius); padding: 11px 14px; margin-top: 10px; }
+.lim-row .hd { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.lim-row .nm { font-weight: 600; font-size: 14px; }
+.lim-row .lv { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.lim-row .tx { font-size: 12.5px; color: var(--text-2); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.rb { position: relative; height: 14px; border-radius: 7px; background: var(--surface-2); margin: 24px 0 2px; border: 1px solid var(--line); }
+.rb .z { position: absolute; top: 0; bottom: 0; }
+.rb .z:first-child { border-radius: 6px 0 0 6px; }
+.rb .z.crit { background: var(--chip-crit-bg); }
+.rb .z.ser { background: var(--chip-ser-bg); }
+.rb .z.warn { background: var(--chip-warn-bg); }
+.rb .z.ok { background: var(--chip-good-bg); }
+.rb .mk { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; background: var(--text); border-radius: 2px; box-shadow: 0 0 0 2px var(--bg); }
+.rb .mk span { position: absolute; bottom: 100%; margin-bottom: 1px; font-size: 11.5px; font-weight: 600; color: var(--text); left: 50%; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rb .mk.r span { transform: translateX(-100%); left: 100%; }
+.rb .mk.l span { transform: none; left: 0; }
+.rb .tk { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--text-2); }
+.rscale { position: relative; height: 16px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rscale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.rscale span.l { transform: none; }
+.rscale span.r { transform: translateX(-100%); }
+
+.verdict { border-radius: var(--radius); padding: 12px 14px; margin-top: 10px; background: var(--surface); border-left: 5px solid var(--line); }
+.verdict.ok { border-left-color: var(--good); }
+.verdict.warn { border-left-color: var(--warning); }
+.verdict.ser { border-left-color: var(--serious); }
+.verdict.crit { border-left-color: var(--critical); }
+.verdict .v1 { font-weight: 650; font-size: 16px; }
+.auff { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.auff > li { background: var(--surface); border-radius: var(--radius); padding: 10px 14px; border-left: 5px solid var(--line); }
+.auff > li.ser { border-left-color: var(--serious); }
+.auff > li.crit { border-left-color: var(--critical); }
+.auff > li.warn { border-left-color: var(--warning); }
+.auff .h { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 650; }
+.auff ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-2); }
+.auff .vals { font-size: 12.5px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.help { background: var(--surface); border-radius: var(--radius); padding: 10px 14px; margin-top: 8px; }
+.help .k { font-size: 17px; font-weight: 700; }
+.help .w { font-size: 14px; color: var(--text-2); }
+.help .a { font-size: 13.5px; color: var(--text); margin-top: 3px; }
+.help .a::before { content: "→ "; font-weight: 700; }
+.gl dt { color: var(--text); font-weight: 600; }
+.gl { grid-template-columns: 1fr; gap: 2px; }
+.gl dd { margin: 0 0 8px; color: var(--text-2); }
+.ev { font-size: 13px; display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.ev li { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -176,134 +277,342 @@ pre { background: var(--bg); color: var(--text-2); border-radius: 10px; padding:
   <h1>Fiat 500 · Micro-Vett<small>Batterie-Monitor</small></h1>
   <span id="pill" class="pill off" role="status" aria-live="polite"><span class="dot"></span><span id="pilltxt">verbinde …</span></span>
 </header>
+<nav class="tabs" id="tabs" aria-label="Bereiche">
+  <a href="#live" data-tab="live">Live</a>
+  <a href="#gesundheit" data-tab="gesundheit">Gesundheit</a>
+  <a href="#zellen" data-tab="zellen">Zellen</a>
+  <a href="#verlauf" data-tab="verlauf">Verlauf</a>
+  <a href="#hilfe" data-tab="hilfe">Hilfe</a>
+  <a href="#system" data-tab="system">System</a>
+</nav>
 
 <main>
-<div id="stale" class="alert" role="status" aria-live="polite"></div>
+<div id="stale" class="alert info" role="status" aria-live="polite"></div>
 <div id="hint" class="hint" role="status"></div>
 
-<section class="live" id="live" aria-label="Aktuelle Leistung">
-  <div class="vals">
-    <div class="top">
-      <div>
-        <div class="lbl" style="font-size:12px;color:var(--muted)">Leistung (+ Laden / Rekuperation, − Entladen)</div>
-        <div class="big"><span id="pwr">–</span><small>kW</small></div>
-        <div class="state" id="pstate">–</div>
+<!-- ============ LIVE ============ -->
+<section class="pane" id="tab-live" data-pane="live" tabindex="-1" aria-label="Live">
+  <div id="alarm" class="alert crit" role="alert"></div>
+  <div id="balbox" class="alert info" role="status"></div>
+  <section class="live" id="live" aria-label="Aktuelle Leistung" style="margin-top:10px">
+    <div class="vals">
+      <div class="top">
+        <div>
+          <div class="lbl" style="font-size:12px;color:var(--muted)">Leistung (+ Laden / Rekuperation, − Entladen)</div>
+          <div class="big"><span id="pwr">–</span><small>kW</small></div>
+          <div class="state" id="pstate">–</div>
+        </div>
+        <div class="side">
+          <div class="lbl" style="font-size:12px;color:var(--muted)">Gesamtspannung</div>
+          <div class="v" id="vtot">–</div>
+        </div>
       </div>
-      <div class="side">
-        <div class="lbl" style="font-size:12px;color:var(--muted)">Gesamtspannung</div>
-        <div class="v" id="vtot">–</div>
+      <div class="pbar" id="pbar" role="img" aria-label="Leistungsbalken">
+        <i class="neg" id="pb_neg"></i><i class="red" id="pb_red"></i><i class="pos" id="pb_pos"></i><i class="lim" title="22 kW"></i><i class="zero"></i>
+      </div>
+      <div class="pscale" aria-hidden="true">
+        <span style="left:0">−30</span><span style="left:25%">−20</span><span style="left:50%">−10</span><span style="left:75%">0</span><span style="left:100%">+10 kW</span>
+      </div>
+      <div class="note" style="margin-top:6px">Gestrichelt: 22 kW – ab hier rot (hohe Entladeleistung).</div>
+      <div class="kv">
+        <div><div class="lbl">Strom (LEM)</div><div class="v" id="cur">–</div></div>
+        <div><div class="lbl">C-Rate</div><div class="v" id="crate">–</div></div>
+        <div><div class="lbl">Ø Zelle</div><div class="v" id="vavg">–</div></div>
       </div>
     </div>
-    <div class="pbar" id="pbar" role="img" aria-label="Leistungsbalken">
-      <i class="neg" id="pb_neg"></i><i class="red" id="pb_red"></i><i class="pos" id="pb_pos"></i><i class="lim" title="22 kW"></i><i class="zero"></i>
+  </section>
+  <section class="tiles" aria-label="Aktuelle Werte">
+    <div class="tile hero">
+      <div class="lbl" id="soclbl">Ladezustand</div>
+      <div class="val" id="soc">–</div>
+      <div class="sub" id="socnutz"></div>
+      <div class="sub" id="socah">–</div>
+      <div class="sub" id="rest">–</div>
+      <div class="bar" role="progressbar" aria-label="Ladezustand" aria-valuemin="0" aria-valuemax="100" id="socbarw"><i id="socbar" style="width:0"></i></div>
+      <div class="eta" id="eta"></div>
     </div>
-    <div class="pscale" aria-hidden="true">
-      <span style="left:0">−30</span><span style="left:25%">−20</span><span style="left:50%">−10</span><span style="left:75%">0</span><span style="left:100%">+10 kW</span>
+    <a class="tile" href="#gesundheit"><div class="lbl">Zellabweichung</div><div class="val" id="delta">–</div><div class="status-line" id="deltast"></div></a>
+    <a class="tile" href="#gesundheit/schutz"><div class="lbl">Kälteste Messstelle</div><div class="val" id="tmax">–</div><div class="sub" id="tsub">–</div></a>
+    <a class="tile" href="#gesundheit/schutz"><div class="lbl">Leistungsreserve</div><div class="val" id="lv_res">–</div><div class="status-line" id="lv_resst"></div><div class="sub" id="lv_ressub"></div></a>
+    <a class="tile" href="#zellen"><div class="lbl">Schwächste Zelle</div><div class="val" id="lv_min">–</div><div class="sub" id="lv_minsub">–</div></a>
+  </section>
+  <a class="btn" href="#gesundheit">Alles zum Akkuzustand: Gesundheit</a>
+</section>
+
+<!-- ============ GESUNDHEIT ============ -->
+<section class="pane" id="tab-gesundheit" data-pane="gesundheit" tabindex="-1" aria-label="Gesundheit" hidden>
+  <h2>Gesundheit des Akkus</h2>
+  <nav class="seg" id="gsub" aria-label="Bereiche der Gesundheit">
+    <a href="#gesundheit" data-sub="uebersicht">Übersicht</a>
+    <a href="#gesundheit/schutz" data-sub="schutz">Schutz &amp; Grenzen</a>
+    <a href="#gesundheit/ri" data-sub="ri">Innenwiderstand</a>
+    <a href="#gesundheit/auffaellig" data-sub="auffaellig">Auffällig</a>
+    <a href="#gesundheit/soh" data-sub="soh">SOH</a>
+  </nav>
+
+  <div class="sp" id="g-uebersicht" data-sp="uebersicht">
+    <div id="verdict"></div>
+    <div class="tiles" id="htiles"></div>
+    <h3>Das fällt gerade auf</h3>
+    <div id="gtop"></div>
+    <p class="note">Ampel immer mit Text: ✓ gut · ! beobachten · ▲ auffällig · ✕ kritisch · – nicht beurteilbar. Schwellen sind Richtwerte aus der Erfahrung mit diesem Pack, keine Herstellerfreigabe.</p>
+  </div>
+
+  <div class="sp" id="g-schutz" data-sp="schutz" hidden>
+    <div id="schutz"></div>
+  </div>
+
+  <div class="sp" id="g-ri" data-sp="ri" hidden>
+    <div class="toolbar">
+      <span class="seg" id="ridays" role="group" aria-label="Zeitraum Innenwiderstand">
+        <button type="button" data-d="7" aria-pressed="false">7 Tage</button><button type="button" data-d="30" class="on" aria-pressed="true">30 Tage</button>
+      </span>
+      <button type="button" class="btn" id="rireload" style="margin:0">Neu berechnen</button>
     </div>
-    <div class="note" style="margin-top:6px">Gestrichelt: 22 kW – ab hier rot (hohe Entladeleistung).</div>
-    <div class="kv">
-      <div><div class="lbl">Strom (LEM)</div><div class="v" id="cur">–</div></div>
-      <div><div class="lbl">C-Rate</div><div class="v" id="crate">–</div></div>
-      <div><div class="lbl">Ø Zelle</div><div class="v" id="vavg">–</div></div>
+    <div id="risum"></div>
+    <div class="chart" id="richartbox" style="margin-top:10px">
+      <div class="ttl">Innenwiderstand je Zelle <span id="rittl">mΩ</span></div>
+      <div class="lg"><span><i></i>Zelle</span><span>gestrichelt: Median · ▲ = mehr als +25 % über Median</span></div>
+      <canvas id="c_ri" class="tall" role="img" aria-label="Innenwiderstand je Zelle"></canvas><div class="tip"></div>
+      <div class="note" style="margin:2px 0 6px">60 Zellen in Pack-Reihenfolge, je 3 pro Modul (abwechselnd schattiert). Antippen zeigt Modul-ID und Wert.</div>
+      <div class="detail" id="ridetail" aria-live="polite"></div>
     </div>
+    <h3>Zellen sortiert</h3>
+    <div id="ritable"></div>
+    <div class="card"><b>Aussagekraft:</b> Aus Lastsprüngen ≥ 50 A zwischen zwei Messpunkten (≤ 15 s): R = −ΔU ÷ ΔI je Zelle, Median je Zelle. Das 10-s-Raster erfasst auch Polarisation – die Werte sind größer als Datenblatt-Gleichstromwerte. Brauchbar zum <b>Vergleich der Zellen untereinander</b> und <b>über die Zeit</b> (Tendenz), nicht als Absolutwert. Wenige Lastsprünge (n &lt; 5) sind unsicher.</div>
+  </div>
+
+  <div class="sp" id="g-auffaellig" data-sp="auffaellig" hidden>
+    <div id="auff"></div>
+  </div>
+
+  <div class="sp" id="g-soh" data-sp="soh" hidden>
+    <div id="sohbox"></div>
   </div>
 </section>
 
-<section class="tiles" aria-label="Aktuelle Werte">
-  <div class="tile hero">
-    <div class="lbl">Ladezustand</div>
-    <div class="val" id="soc">–</div>
-    <div class="sub" id="socah">–</div>
-    <div class="sub" id="rest">–</div>
-    <div class="bar" role="progressbar" aria-label="Ladezustand" aria-valuemin="0" aria-valuemax="100" id="socbarw"><i id="socbar" style="width:0"></i></div>
-    <div class="eta" id="eta"></div>
+<!-- ============ ZELLEN ============ -->
+<section class="pane" id="tab-zellen" data-pane="zellen" tabindex="-1" aria-label="Zellen" hidden>
+  <h2>Zellen</h2>
+  <nav class="seg" id="zview" aria-label="Ansicht">
+    <a href="#zellen" data-v="spannung">Spannung</a>
+    <a href="#zellen/abweichung" data-v="abweichung">Abweichung</a>
+    <a href="#zellen/ri" data-v="ri">Innenwiderstand</a>
+  </nav>
+  <div class="card" id="zsum" style="margin-top:10px"></div>
+  <div class="card"><div class="detail" id="celldetail" aria-live="polite">Tippe auf eine Zelle für Details.</div></div>
+  <div class="card">
+    <table class="cells" id="celltab" aria-label="Zellen je Modul">
+      <thead><tr><th>Modul-ID</th><th>Z1</th><th>Z2</th><th>Z3</th><th style="text-align:right">°C</th></tr></thead>
+      <tbody id="cellbody"><tr><td colspan="5" class="t nc" style="text-align:left">Noch keine Daten</td></tr></tbody>
+    </table>
+    <div class="legend" id="zlegend"></div>
   </div>
-  <div class="tile"><div class="lbl">Zellabweichung</div><div class="val" id="delta">–</div><div class="status-line" id="deltast"></div></div>
-  <div class="tile"><div class="lbl">Kälteste Messstelle</div><div class="val" id="tmax">–</div><div class="sub" id="tsub">–</div></div>
 </section>
 
-<h2>Zellen</h2>
-<div class="card">
-  <table class="cells" id="celltab" aria-label="Zellspannungen je Modul">
-    <thead><tr><th>Modul</th><th>Zelle 1</th><th>Zelle 2</th><th>Zelle 3</th><th style="text-align:right">°C</th></tr></thead>
-    <tbody id="cellbody"><tr><td colspan="5" class="t nc" style="text-align:left">Noch keine Daten</td></tr></tbody>
-  </table>
-  <div id="celldetail" aria-live="polite">Tippe auf eine Zelle für Details.</div>
-  <div class="legend">
-    <span><i class="sw"></i>≤ 10 mV vom Median</span>
-    <span><i class="sw warn"></i>▲▼ 10–30 mV</span>
-    <span><i class="sw ser"></i>▲▼ 30–100 mV · auffällig</span>
-    <span><i class="sw crit"></i>▲▼ &gt; 100 mV · prüfen</span>
-    <span><b>min</b>/<b>max</b> = niedrigste/höchste Zelle</span>
+<!-- ============ VERLAUF ============ -->
+<section class="pane" id="tab-verlauf" data-pane="verlauf" tabindex="-1" aria-label="Verlauf" hidden>
+  <div class="toolbar">
+    <h2 style="margin:0">Verlauf</h2>
+    <span class="seg" id="range" role="group" aria-label="Zeitraum">
+      <button type="button" data-h="6" aria-pressed="false">6 h</button><button type="button" data-h="24" class="on" aria-pressed="true">24 h</button><button type="button" data-h="168" aria-pressed="false">7 T</button><button type="button" data-h="720" aria-pressed="false">30 T</button>
+    </span>
   </div>
-</div>
+  <div class="charts">
+    <div class="chart"><div class="ttl">Ladezustand <span>%</span></div><canvas id="c_soc" role="img" aria-label="Verlauf Ladezustand"></canvas><div class="tip"></div></div>
+    <div class="chart"><div class="ttl">Zellabweichung (max − min) <span>mV</span></div><canvas id="c_delta" role="img" aria-label="Verlauf Zellabweichung"></canvas><div class="tip"></div></div>
+    <div class="chart"><div class="ttl">Schwächste / stärkste Zelle <span>V</span></div><div class="lg"><span><i></i>schwächste</span><span><i class="d"></i>stärkste</span></div><canvas id="c_vmin" role="img" aria-label="Verlauf schwächste und stärkste Zelle"></canvas><div class="tip"></div></div>
+    <div class="chart"><div class="ttl">Temperatur kälteste / wärmste <span>°C</span></div><div class="lg"><span><i></i>kälteste</span><span><i class="d"></i>wärmste</span></div><canvas id="c_temp" role="img" aria-label="Verlauf Temperatur"></canvas><div class="tip"></div></div>
+    <div class="chart"><div class="ttl">Gesamtspannung <span>V</span></div><canvas id="c_vtot" role="img" aria-label="Verlauf Gesamtspannung"></canvas><div class="tip"></div></div>
+    <div class="chart"><div class="ttl">Strom (+ Laden / − Entladen) <span>A</span></div><canvas id="c_cur" role="img" aria-label="Verlauf Strom"></canvas><div class="tip"></div></div>
+  </div>
+  <p class="note" id="vnote">Die waagerechte Linie im Diagramm „schwächste / stärkste Zelle“ ist die Til-Schwelle: darunter regelt das BMS die Leistung ab.</p>
+</section>
 
-<h2 style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">Verlauf
-  <span class="seg" id="range" role="group" aria-label="Zeitraum">
-    <button data-h="6" aria-pressed="false">6 h</button><button data-h="24" class="on" aria-pressed="true">24 h</button><button data-h="168" aria-pressed="false">7 T</button><button data-h="720" aria-pressed="false">30 T</button>
-  </span>
-</h2>
-<div class="charts">
-  <div class="chart"><div class="ttl">Ladezustand <span>%</span></div><canvas id="c_soc" role="img" aria-label="Verlauf Ladezustand"></canvas><div class="tip"></div></div>
-  <div class="chart"><div class="ttl">Zellabweichung (max − min) <span>mV</span></div><canvas id="c_delta" role="img" aria-label="Verlauf Zellabweichung"></canvas><div class="tip"></div></div>
-  <div class="chart"><div class="ttl">Gesamtspannung <span>V</span></div><canvas id="c_vtot" role="img" aria-label="Verlauf Gesamtspannung"></canvas><div class="tip"></div></div>
-  <div class="chart"><div class="ttl">Strom (+ Laden / − Entladen) <span>A</span></div><canvas id="c_cur" role="img" aria-label="Verlauf Strom"></canvas><div class="tip"></div></div>
-</div>
+<!-- ============ HILFE ============ -->
+<section class="pane" id="tab-hilfe" data-pane="hilfe" tabindex="-1" aria-label="Hilfe" hidden>
+  <h2>Display-Meldungen im Auto</h2>
+  <p class="note" style="margin-top:0">Quellen: Micro-Vett-Betriebsanleitung, „Diagnostics – Vehicle does not drive“.</p>
+  <div id="helplist"></div>
+  <h2>Schutzparameter in einfachen Worten</h2>
+  <div id="gloss"></div>
+</section>
 
-<h2>Statistik (30 Tage)</h2>
-<div class="stats">
-  <div class="tile"><div class="lbl">Vollzyklen</div><div class="val" id="st_cyc">–</div><div class="sub">entladene Ah ÷ Nennkapazität</div></div>
-  <div class="tile"><div class="lbl">Geladen</div><div class="val" id="st_in">–</div><div class="sub" id="st_in2">–</div></div>
-  <div class="tile"><div class="lbl">Entladen</div><div class="val" id="st_out">–</div><div class="sub" id="st_out2">–</div></div>
-  <div class="tile"><div class="lbl">Akkuzustand SOH (Schätzung)</div><div class="val" id="st_cap">–</div><div class="sub" id="st_cap2">braucht: Vollladung → Fahrt (≥ 10 %, genauer ab 30 %) → 2 h Ruhe/Stand</div></div>
-</div>
+<!-- ============ SYSTEM ============ -->
+<section class="pane" id="tab-system" data-pane="system" tabindex="-1" aria-label="System" hidden>
+  <h2>Statistik (30 Tage)</h2>
+  <div class="tiles four">
+    <div class="tile"><div class="lbl">Vollzyklen</div><div class="val" id="st_cyc">–</div><div class="sub">entladene Ah ÷ BMS-Kapazität</div></div>
+    <div class="tile"><div class="lbl">Geladen</div><div class="val" id="st_in">–</div><div class="sub" id="st_in2">–</div></div>
+    <div class="tile"><div class="lbl">Entladen</div><div class="val" id="st_out">–</div><div class="sub" id="st_out2">–</div></div>
+    <div class="tile"><div class="lbl">Akkuzustand SOH (Schätzung)</div><div class="val" id="st_cap">–</div><div class="sub" id="st_cap2">braucht: Vollladung → Fahrt (≥ 10 %, genauer ab 30 %) → 2 h Ruhe/Stand</div></div>
+  </div>
 
-<h2>Ladevorgänge &amp; Fahrten</h2>
-<div class="sess" id="sess"><div class="empty">Noch keine Lade- oder Fahrphasen erkannt.</div></div>
-
-<h2>Diagnose</h2>
-<details id="diag">
-  <summary>Verbindung &amp; Rohdaten</summary>
-  <dl id="diagdl"></dl>
-  <div class="note">Rohdaten = genau das, was das BMS sendet. Ein Screenshot davon hilft beim Anpassen des Programms.</div>
-  <pre id="raw">–</pre>
-  <a class="btn" href="/api/export.csv?hours=168">CSV (7 Tage) herunterladen</a>
-  <a class="btn" href="/api/export.csv?hours=720">CSV (30 Tage)</a>
-</details>
-<details id="upd">
-  <summary>Software-Update (Pi)</summary>
-  <dl id="upddl"></dl>
-  <button type="button" class="btn" id="updcheck">Nach Update suchen</button>
-  <button type="button" class="btn" id="updgo">Jetzt aktualisieren</button>
-  <div class="note">Lädt die neueste Version aus dem GitHub-Repo fiat-bms-pi (Pi braucht Internet, also Heim-WLAN), prüft den Selbsttest und installiert. Einstellungen in config.ini bleiben erhalten. Dauer ca. 1–2 min.</div>
-  <pre id="updlog" style="display:none"></pre>
-</details>
-<p class="note">Strom und Leistung: Laden/Rekuperation positiv, Entladen negativ (das BMS selbst meldet es umgekehrt). C-Rate = |Strom| ÷ 100 Ah. Restenergie = Ah × Gesamtspannung. Lade- und Fahrphasen werden aus dem Ah-Zähler des BMS erkannt.</p>
+  <h2>Diagnose &amp; Wartung</h2>
+  <details id="diag">
+    <summary>Verbindung &amp; Rohdaten</summary>
+    <dl id="diagdl"></dl>
+    <div class="note">Rohdaten = genau das, was das BMS sendet. Ein Screenshot davon hilft beim Anpassen des Programms.</div>
+    <pre id="raw">–</pre>
+    <a class="btn" href="/api/export.csv?hours=168">CSV (7 Tage) herunterladen</a>
+    <a class="btn" href="/api/export.csv?hours=720">CSV (30 Tage)</a>
+  </details>
+  <details id="upd">
+    <summary>Software-Update (Pi)</summary>
+    <dl id="upddl"></dl>
+    <button type="button" class="btn" id="updcheck">Nach Update suchen</button>
+    <button type="button" class="btn" id="updgo">Jetzt aktualisieren</button>
+    <div class="note">Lädt die neueste Version aus dem GitHub-Repo fiat-bms-pi (Pi braucht Internet, also Heim-WLAN), prüft den Selbsttest und installiert. Einstellungen in config.ini bleiben erhalten. Dauer ca. 1–2 min.</div>
+    <pre id="updlog" style="display:none"></pre>
+  </details>
+  <details id="fahrten">
+    <summary>Ladevorgänge &amp; Fahrten (30 Tage)</summary>
+    <div class="sess" id="sess" style="margin-top:6px"><div class="empty" style="margin-top:0">Noch keine Lade- oder Fahrphasen erkannt.</div></div>
+  </details>
+  <p class="note">Strom und Leistung: Laden/Rekuperation positiv, Entladen negativ (das BMS selbst meldet es umgekehrt). C-Rate = |Strom| ÷ 100 Ah. Restenergie = Ah × Gesamtspannung. Nutzbarer Ladezustand: 0 % = ab hier fällt die schwächste Zelle bei 100 A unter 3,0 V (BMS regelt ab); die Grenze lernt der Pi je Temperatur aus den letzten 30 Tagen (/api/nutz). Lade- und Fahrphasen werden aus dem Ah-Zähler des BMS erkannt.</p>
+</section>
 </main>
-
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-const fmt = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? "–" : Number(v).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const fmt = (v, d = 1) => (!isNum(v)) ? "–" : Number(v).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
+const sgn = (v, d = 1, th = 0) => !isNum(v) ? "–" : (v > th ? "+" : "") + fmt(v, d);
+const esc = (s) => String(s === null || s === undefined ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-let hours = 24, lastFrame = null;
-const sgn = (v, d = 1, th = 0) => (v > th ? "+" : "") + fmt(v, d);
+const short = (id) => String(id || "").slice(-5);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dt2 = (ts) => { const d = new Date(ts * 1000); return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); };
+
+const BASE = { tl: 3.05, til: 3.55, tih: 3.65 };       // Basiswerte, dynamisch x TotC (0,85 ... 1,0)
+const KNOWN = { "b2-5f:3": "bekannte Problemzelle", "b2-37:3": "bekannte Problemzelle", "b2-61:2": "bekannte Problemzelle" };
+const CELL_AH = 100, STALE_S = 30, TTL = 300000;
+const LV = { ok: ["good", "✓"], warn: ["warn", "!"], ser: ["ser", "▲"], crit: ["crit", "✕"], na: ["", "–"], info: ["", "i"] };
+const RANK = { ok: 0, info: 0, na: 0, warn: 1, ser: 2, crit: 3 };
+const badge = (lvl, word) => `<span class="badge ${LV[lvl][0]}">${LV[lvl][1]} ${esc(word)}</span>`;
 const ICON = {
   bolt: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
   car: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M3 17v-4l2-5h14l2 5v4M7 17v2M17 17v2"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/></svg>',
   rec: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg>'
 };
-const STALE_S = 30;
+
+let lastLive = null, lastFrame = null, lastStatus = null, lastFrameTs = null, balSince = 0;
+let hours = 24, riDays = 30;
+const cache = { sess: { t: 0, d: null, busy: false, err: false }, ri: {} };
+
+async function getJSON(url) {
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+/* ------------------------------------------------------------------ Modell */
+function thr(f) {
+  const tc = isNum(f && f.totc) ? f.totc : null;
+  const t = { tl: isNum(f && f.tl) ? f.tl : null, til: isNum(f && f.til) ? f.til : null, tih: isNum(f && f.tih) ? f.tih : null, totc: tc, est: false };
+  const k = tc === null ? 1 : tc;
+  for (const key of ["tl", "til", "tih"]) if (t[key] === null) { t["e" + key] = BASE[key] * k; t.est = true; } else t["e" + key] = t[key];
+  return t;
+}
+const dispCurrent = (f) => (f && isNum(f.current)) ? -f.current : null;       // Laden positiv
+const isRest = (f) => { const i = dispCurrent(f); return i === null || Math.abs(i) < 10; };
+const frameMods = (f) => (f && Array.isArray(f.modules)) ? f.modules : [];
+function modById(f, nr) { return frameMods(f).find((m) => m.nr === nr); }
+function reserveMv(f) { const t = thr(f); return (t.til !== null && isNum(f.vmin)) ? (f.vmin - t.til) * 1000 : null; }
+function reserveLvl(res) { return res === null ? ["na", "offen"] : res < 50 ? ["crit", "kritisch"] : res < 150 ? ["ser", "knapp"] : res < 300 ? ["warn", "mäßig"] : ["ok", "ok"]; }
+function weakest(f) {
+  if (!f || !Array.isArray(f.vmin_ref)) return null;
+  const m = modById(f, f.vmin_ref[0]);
+  return { id: m ? short(m.id) : "Modul " + f.vmin_ref[0], z: f.vmin_ref[1], v: f.vmin };
+}
+function deltaLvl(f) {
+  const d = f && f.delta_mv; if (!isNum(d)) return ["na", "offen", ""];
+  if (isRest(f)) {
+    return d < 30 ? ["ok", "sehr gut", "Ruhe"] : d <= 50 ? ["ok", "gut", "Ruhe"] : d <= 100 ? ["ser", "beobachten", "Ruhe"] : ["crit", "Warnzeichen", "Ruhe"];
+  }
+  return d <= 150 ? ["ok", "unter Last normal", "Last"] : d <= 300 ? ["warn", "unter Last erhöht", "Last"] : ["ser", "unter Last hoch", "Last"];
+}
+const riData = () => { const c = cache.ri[riDays]; return c && c.d ? c.d : null; };
+function riMapOf(d) { const m = {}; if (d && Array.isArray(d.zellen)) for (const c of d.zellen) m[c.id + ":" + c.z] = c; return m; }
+const riLvl = (abw) => !isNum(abw) ? "" : abw > 50 ? "crit" : abw > 25 ? "ser" : abw > 10 ? "warn" : "";
+
+/* ------------------------------------------------------------------ Router */
+const TABS = ["live", "gesundheit", "zellen", "verlauf", "hilfe", "system"];
+const GSUBS = ["uebersicht", "schutz", "ri", "auffaellig", "soh"];
+const ZVIEWS = ["spannung", "abweichung", "ri"];
+let curTab = "live", curSub = "uebersicht", curView = "spannung", firstRoute = true;
+
+function route() {
+  const h = (location.hash || "#live").slice(1).split("/");
+  curTab = TABS.includes(h[0]) ? h[0] : "live";
+  curSub = GSUBS.includes(h[1]) ? h[1] : "uebersicht";
+  curView = ZVIEWS.includes(h[1]) ? h[1] : "spannung";
+  for (const p of document.querySelectorAll(".pane")) p.hidden = p.dataset.pane !== curTab;
+  for (const a of document.querySelectorAll("#tabs a")) {
+    const on = a.dataset.tab === curTab;
+    if (on) { a.setAttribute("aria-current", "page"); a.scrollIntoView({ block: "nearest", inline: "center" }); } else a.removeAttribute("aria-current");
+  }
+  for (const a of document.querySelectorAll("#gsub a")) { if (a.dataset.sub === curSub) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }
+  for (const a of document.querySelectorAll("#zview a")) { if (a.dataset.v === curView) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }
+  for (const p of document.querySelectorAll(".sp")) p.hidden = p.dataset.sp !== curSub;
+  if (!firstRoute) { window.scrollTo(0, 0); const p = $("tab-" + curTab); if (p) p.focus({ preventScroll: true }); }
+  firstRoute = false;
+  onShow();
+}
+function onShow() {
+  if (curTab === "gesundheit") {
+    ensureSess();
+    if (curSub === "uebersicht" || curSub === "ri" || curSub === "auffaellig") ensureRi();
+    renderHealth();
+  } else if (curTab === "zellen") {
+    if (curView === "ri") ensureRi();
+    renderCells();
+  } else if (curTab === "verlauf") {
+    loadHistory();
+  } else if (curTab === "system") {
+    ensureSess(); if ($("diag").open) loadRaw();
+  }
+}
+window.addEventListener("hashchange", route);
+
+async function ensureSess(force) {
+  const c = cache.sess;
+  if (c.busy) return;
+  if (!force && Date.now() - c.t < (c.err ? 30000 : TTL) && (c.d || c.err)) return;
+  c.busy = true;
+  try { c.d = await getJSON("/api/sessions?days=30"); c.err = false; } catch (e) { c.err = true; }
+  c.t = Date.now(); c.busy = false;
+  renderSess();
+  if (curTab === "gesundheit") renderHealth();
+}
+async function ensureRi(force) {
+  const days = riDays;
+  const c = cache.ri[days] || (cache.ri[days] = { t: 0, d: null, busy: false, err: false });
+  if (c.busy) return;
+  if (!force && Date.now() - c.t < (c.err ? 30000 : TTL) && (c.d || c.err)) return;
+  c.busy = true;
+  if (force) c.d = null;
+  if (curTab === "gesundheit" || curTab === "zellen") renderRiDependent();
+  try { c.d = await getJSON("/api/ri?days=" + days); c.err = false; } catch (e) { c.err = true; }
+  c.t = Date.now(); c.busy = false;
+  renderRiDependent();
+}
+function renderRiDependent() {
+  if (curTab === "gesundheit") renderHealth();
+  else if (curTab === "zellen") renderCells();
+}
+
+/* ------------------------------------------------------------------ Live */
 function setStale(msg) {
   const b = $("stale");
-  if (msg) { b.style.display = "block"; if (b.textContent !== msg) b.textContent = msg; }
-  else b.style.display = "none";
+  if (msg) { b.classList.add("show"); if (b.textContent !== msg) b.textContent = msg; }
+  else b.classList.remove("show");
   $("live").classList.toggle("old", !!msg);
 }
 function powerBar(p) {   // Nullpunkt bei 75 %: links Entladen bis -30 kW (ab 22 kW rot), rechts Laden bis +10 kW
   const neg = $("pb_neg"), red = $("pb_red"), pos = $("pb_pos");
   for (const e of [neg, red, pos]) { e.style.left = "0"; e.style.width = "0"; }
-  if (p === undefined || p === null) return;
+  if (!isNum(p)) return;
   if (p < 0) {
     const d = Math.min(-p, 30), n = Math.min(d, 22);
     neg.style.left = (75 - n * 2.5) + "%"; neg.style.width = (n * 2.5) + "%";
@@ -312,263 +621,605 @@ function powerBar(p) {   // Nullpunkt bei 75 %: links Entladen bis -30 kW (ab 22
     pos.style.left = "75%"; pos.style.width = (Math.min(p, 10) * 2.5) + "%";
   }
 }
-
-async function getJSON(url) {
-  const r = await fetch(url, { cache: "no-store" });
-  if (!r.ok) throw new Error(r.status);
-  return r.json();
-}
-
-function devClass(mv) {
-  const a = Math.abs(mv);
-  if (a > 100) return "crit";
-  if (a > 30) return "ser";
-  if (a > 10) return "warn";
-  return "";
-}
-function deltaBadge(mv) {
-  if (mv === null || mv === undefined) return "";
-  if (mv < 30) return '<span class="badge good">✓ sehr gut</span>';
-  if (mv <= 50) return '<span class="badge good">✓ gut</span>';
-  if (mv <= 100) return '<span class="badge ser">! beobachten</span>';
-  return '<span class="badge crit">✕ Warnzeichen</span>';
-}
+const ALARM_TXT = {
+  vmin: "BMS-Sperre: Zellspannung zu niedrig (Tensione minima). Nur Laden hebt die Sperre auf.",
+  temp: "BMS-Sperre: Temperatur zu hoch (Temperatura elevata). Akku abkühlen lassen.",
+  soc0: "BMS-Sperre: Akku leer (Autonomia terminata). Laden.",
+  blocco: "BMS-Sperre: Fahrzeug im Blocco-Zustand. Siehe Hilfe."
+};
+function deltaBadge(f) { const l = deltaLvl(f); return l[0] === "na" ? "" : badge(l[0], l[1]); }
 
 function renderLive(d) {
-  const st = d.status, f = d.frame;
+  const st = d.status || {}, f = d.frame;
+  lastLive = d; lastStatus = st;
   const pill = $("pill"), age = d.alter_s;
   let cls = "off", txt = "keine Daten";
   if (!st.port_offen) { cls = "off"; txt = "kein Adapter"; }
   else if (d.park) { cls = "stale"; txt = "Parkmodus"; }
-  else if (f && age !== null && age < STALE_S) { cls = "live"; txt = st.demo ? "Demo" : "Live"; }
-  else if (f) { cls = "stale"; txt = age < 120 ? "vor " + Math.round(age) + " s" : "vor " + Math.round(age / 60) + " min"; }
+  else if (f && isNum(age) && age < STALE_S) { cls = "live"; txt = st.demo ? "Demo" : "Live"; }
+  else if (f) { cls = "stale"; txt = isNum(age) ? (age < 120 ? "vor " + Math.round(age) + " s" : "vor " + Math.round(age / 60) + " min") : "ohne Zeit"; }
   else { cls = "stale"; txt = "warte auf BMS"; }
   pill.className = "pill " + cls; $("pilltxt").textContent = txt;
 
   const hint = $("hint");
-  if (!st.port_offen) { hint.style.display = "block"; hint.textContent = "Kein USB-Seriell-Adapter erkannt. " + (st.fehler || ""); }
-  else if (!f && st.bytes_empfangen === 0) { hint.style.display = "block"; hint.textContent = "Adapter erkannt (" + st.port + "), aber das BMS sendet noch nichts. Ist die Zündung an? Unter „Diagnose“ siehst du die Rohdaten."; }
-  else if (!f) { hint.style.display = "block"; hint.textContent = "Es kommen Daten an, aber das Format wird noch nicht erkannt. Bitte unter „Diagnose“ einen Screenshot der Rohdaten machen."; }
+  const showHint = (t) => { hint.style.display = "block"; hint.textContent = t; };
+  if (!st.port_offen) showHint("Kein USB-Seriell-Adapter erkannt. " + (st.fehler || ""));
+  else if (!f && st.bytes_empfangen === 0) showHint("Adapter erkannt (" + st.port + "), aber das BMS sendet noch nichts. Ist die Zündung an? Unter „System → Diagnose“ siehst du die Rohdaten.");
+  else if (!f) showHint("Es kommen Daten an, aber das Format wird noch nicht erkannt. Bitte unter „System → Diagnose“ einen Screenshot der Rohdaten machen.");
   else hint.style.display = "none";
-  if (d.park) { hint.style.display = "block"; hint.textContent = "Parkmodus – keine Aufzeichnung (Bordnetz aus). Angezeigte Werte sind " + (age !== null ? "vor " + fmt(age / 60, 0) + " min" : "–") + " gemessen; Verlauf bleibt abrufbar."; }
-  else if (st.usv_status === "USV-Board ohne Eingang") { hint.style.display = "block"; hint.textContent = "USV-Board ohne Eingang: Parkmodus nicht scharf (GPIO 17 seit dem Start nie „Strom da“)."; }
+  if (d.park) showHint("Parkmodus – keine Aufzeichnung (Bordnetz aus). Angezeigte Werte sind " + (isNum(age) ? "vor " + fmt(age / 60, 0) + " min" : "–") + " gemessen; Verlauf bleibt abrufbar.");
+  else if (st.usv_status === "USV-Board ohne Eingang") showHint("USV-Board ohne Eingang: Parkmodus nicht scharf (GPIO 17 seit dem Start nie „Strom da“).");
 
-  if (!d.park && f && age !== null && age > STALE_S) {
+  if (!d.park && f && isNum(age) && age > STALE_S) {
     setStale("Keine neuen Werte seit " + (age < 60 ? "über 30 s" : age < 3600 ? Math.round(age / 60) + " min" : fmt(age / 3600, 1) + " h") + " – angezeigte Werte sind nicht aktuell.");
   } else if (!d.park && !f && st.port_offen) {
     setStale("Noch keine Werte vom BMS empfangen.");
   } else setStale("");
 
-  renderDiag(st);
-  if (!f) return;
-  lastFrame = f;
-  $("soc").textContent = fmt(f.soc_pct, 1) + " %";
-  $("socah").textContent = fmt(f.soc_ah, 2) + " von " + fmt(st.kapazitaet_ah, 0) + " Ah";
-  if (f.ciclo !== undefined || f.mode) $("socah").textContent += (f.ciclo !== undefined ? " · Zyklus " + f.ciclo : "") + (f.mode ? " · " + f.mode : "");
-  $("rest").textContent = (f.soc_ah != null && f.vtot) ? "Restenergie ≈ " + fmt(f.soc_ah * f.vtot / 1000, 1) + " kWh" : "–";
+  if (curTab === "system") renderDiag(st);
+  if (!f) { $("alarm").classList.remove("show"); $("balbox").classList.remove("show"); return; }
+  const isNew = f.ts !== lastFrameTs;
+  lastFrame = f; lastFrameTs = f.ts;
+
+  // BMS-Sperre / Alarm
+  const al = $("alarm");
+  if (f.alarm) { al.textContent = ALARM_TXT[f.alarm] || ALARM_TXT.blocco; al.classList.add("show"); } else al.classList.remove("show");
+  // Balancing am Ladeende
+  const bal = /equilibratura/i.test(f.mode || "");
+  if (bal && !balSince) balSince = Date.now(); if (!bal) balSince = 0;
+  const bb = $("balbox");
+  if (bal) { bb.textContent = "Balancing läuft" + (balSince ? " seit " + Math.max(0, Math.round((Date.now() - balSince) / 60000)) + " min" : "") + " – Auto am Kabel lassen. Zellabweichung " + fmt(f.delta_mv, 0) + " mV (Ziel < 10 mV · BMS gleicht mit max. 0,5 A aus, max. 10 × 30 min)."; bb.classList.add("show"); }
+  else bb.classList.remove("show");
+
+  if (isNum(f.soc_nutz)) {
+    $("soclbl").textContent = "Ladezustand nutzbar";
+    $("soc").textContent = fmt(f.soc_nutz, 0) + " %";
+    $("socnutz").textContent = "BMS " + fmt(f.soc_pct, 1) + " % · Abregelung ab BMS " + fmt(f.soc_grenze, 0) + " % (bei " + fmt(isNum(f.tmin) ? f.tmin : f.tmax, 0) + " °C, 100 A) · nutzbar ≈ " + fmt(f.nutz_kwh, 1) + " kWh";
+  } else {
+    $("soclbl").textContent = "Ladezustand";
+    $("soc").textContent = fmt(f.soc_pct, 1) + " %";
+    $("socnutz").textContent = "";
+  }
+  $("socah").textContent = fmt(f.soc_ah, 2) + " von " + fmt(st.kapazitaet_ah, 0) + " Ah" + (f.ciclo !== undefined ? " · Zyklus " + f.ciclo : "") + (f.mode ? " · " + f.mode : "");
+  $("rest").textContent = (isNum(f.soc_ah) && isNum(f.vtot)) ? "Restenergie ≈ " + fmt(f.soc_ah * f.vtot / 1000, 1) + " kWh" : "–";
   $("eta").style.display = "none"; $("eta").textContent = "";
-  if (f.eta_min != null) {
+  if (isNum(f.eta_min)) {
     const hh = Math.floor(f.eta_min / 60), mm = f.eta_min % 60;
     const fin = new Date(Date.now() + f.eta_min * 60000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-    $("eta").innerHTML = ICON.bolt + ` 100 % in ca. ${hh ? hh + " h " : ""}${mm} min (≈ ${fin} Uhr, ${fmt(f.lade_a, 0)} A), danach Balancing bis max. ${f.eta_bal_max_min / 60} h`;
+    $("eta").innerHTML = ICON.bolt + ` 100 % in ca. ${hh ? hh + " h " : ""}${mm} min (≈ ${fin} Uhr, ${fmt(f.lade_a, 0)} A)` + (isNum(f.eta_bal_max_min) ? `, danach Balancing bis max. ${fmt(f.eta_bal_max_min / 60, 0)} h` : "");
     $("eta").style.display = "block";
   }
-  $("socbar").style.width = Math.max(0, Math.min(100, f.soc_pct || 0)) + "%";
+  $("socbar").style.width = clamp((isNum(f.soc_nutz) ? f.soc_nutz : f.soc_pct) || 0, 0, 100) + "%";
   $("socbarw").setAttribute("aria-valuenow", Math.round(f.soc_pct || 0));
   $("vtot").textContent = fmt(f.vtot, 1) + " V";
-  $("vavg").textContent = (f.vtot ? fmt(f.vtot / 60, 3) : fmt(f.avg, 3)) + " V";
-  // Anzeige: Laden positiv, Entladen negativ (das BMS meldet Entladen positiv)
-  const iDisp = f.current === undefined ? undefined : -f.current;
-  $("cur").textContent = iDisp === undefined ? "–" : sgn(iDisp, 1, 0.5) + " A";
-  $("crate").textContent = iDisp === undefined ? "–" : fmt(Math.abs(iDisp) / 100, 2) + " C";
-  const pk = (iDisp !== undefined && f.vtot) ? iDisp * f.vtot / 1000 : undefined;
-  $("pwr").textContent = pk === undefined ? "–" : sgn(pk, 1, 0.05);
+  $("vavg").textContent = (isNum(f.vtot) ? fmt(f.vtot / 60, 3) : fmt(f.avg, 3)) + " V";
+  const iDisp = dispCurrent(f);   // Anzeige: Laden positiv, Entladen negativ (das BMS meldet Entladen positiv)
+  $("cur").textContent = iDisp === null ? "–" : sgn(iDisp, 1, 0.5) + " A";
+  $("crate").textContent = iDisp === null ? "–" : fmt(Math.abs(iDisp) / CELL_AH, 2) + " C";
+  const pk = (iDisp !== null && isNum(f.vtot)) ? iDisp * f.vtot / 1000 : null;
+  $("pwr").textContent = pk === null ? "–" : sgn(pk, 1, 0.05);
   const stt = iDisp > 0.5 ? "Laden / Rekuperation" : iDisp < -0.5 ? "Entladen" : "Ruhe";
-  $("pstate").textContent = d.park ? "Parkmodus – letzte Messung" : (iDisp === undefined ? "–" : stt);
+  $("pstate").textContent = d.park ? "Parkmodus – letzte Messung" : (iDisp === null ? "–" : stt);
   powerBar(pk);
-  $("pbar").setAttribute("aria-label", pk === undefined ? "Leistungsbalken" : "Leistung " + sgn(pk, 1, 0.05) + " Kilowatt, " + stt);
-  $("delta").textContent = fmt(f.delta_mv, 0) + " mV";
-  $("deltast").innerHTML = deltaBadge(f.delta_mv);
+  $("pbar").setAttribute("aria-label", pk === null ? "Leistungsbalken" : "Leistung " + sgn(pk, 1, 0.05) + " Kilowatt, " + stt);
+  $("delta").textContent = isNum(f.delta_mv) ? fmt(f.delta_mv, 0) + " mV" : "–";
+  $("deltast").innerHTML = deltaBadge(f);
   // Gross immer die KAELTESTE Messstelle (Laden nur 0…40 °C), mit Modul
   let tnm = "", txm = "";
-  for (const m of f.modules) for (const t of (m.temps || [])) {
-    if (t === null) continue;
-    if (t === f.tmin && !tnm) tnm = m.id.slice(-5);
-    if (t === f.tmax && !txm) txm = m.id.slice(-5);
+  for (const m of frameMods(f)) for (const t of (m.temps || [])) {
+    if (t === null || t === undefined) continue;
+    if (t === f.tmin && !tnm) tnm = short(m.id);
+    if (t === f.tmax && !txm) txm = short(m.id);
   }
-  $("tmax").textContent = f.tmin !== null ? fmt(f.tmin, 1) + " °C" : "–";
-  $("tmax").style.color = f.tmin === null ? "" : (f.tmin < 0 ? "var(--critical)" : (f.tmin < 5 ? "var(--series)" : ""));
-  const tstate = f.tmin === null ? "" : (f.tmin < 0 ? "Nicht laden (< 0 °C)" : (f.tmax > 40 ? "Zu warm zum Laden" : "Laden ok"));
-  $("tsub").textContent = (tnm ? "Modul " + tnm + " · " : "") + tstate + " · wärmste " + fmt(f.tmax, 1) + " °C" + (txm ? " (" + txm + ")" : "") + " · " + f.temps_nc + " Fühler fehlen";
-  renderCells(f);
+  const hasT = isNum(f.tmin);
+  $("tmax").textContent = hasT ? fmt(f.tmin, 1) + " °C" : "–";
+  $("tmax").style.color = !hasT ? "" : (f.tmin < 0 ? "var(--critical)" : (f.tmin < 5 ? "var(--series)" : ""));
+  const tstate = !hasT ? "keine Messwerte" : (f.tmin < 0 ? "Nicht laden (< 0 °C)" : (f.tmax > 40 ? "Zu warm zum Laden" : "Laden ok"));
+  $("tsub").textContent = (tnm ? "Modul " + tnm + " · " : "") + tstate + (hasT ? " · wärmste " + fmt(f.tmax, 1) + " °C" + (txm ? " (" + txm + ")" : "") : "") + (isNum(f.temps_nc) ? " · " + f.temps_nc + " Fühler fehlen" : "");
+  // Leistungsreserve + schwächste Zelle
+  const res = reserveMv(f), rl = reserveLvl(res), wk = weakest(f), t = thr(f);
+  $("lv_res").textContent = res === null ? "–" : fmt(res, 0) + " mV";
+  $("lv_resst").innerHTML = badge(rl[0], rl[1]);
+  $("lv_ressub").textContent = res === null ? "BMS meldet keine Til-Schwelle" : "bis das BMS abregelt (Til " + fmt(t.til, 2) + " V)";
+  $("lv_min").textContent = isNum(f.vmin) ? fmt(f.vmin, 3) + " V" : "–";
+  $("lv_minsub").textContent = wk ? "Modul " + wk.id + " · Z" + wk.z : "–";
+
+  if (isNew) {
+    if (curTab === "gesundheit") renderHealth();
+    else if (curTab === "zellen") renderCells();
+  }
 }
 
-function renderCells(f) {
-  const med = f.median, rows = [];
-  for (const m of f.modules) {
+/* ------------------------------------------------------------------ Gesundheit */
+function healthTiles() {
+  const f = lastFrame, st = (cache.sess.d && cache.sess.d.stats) || null, ri = riData(), out = [];
+  const tile = (lbl, val, lvl, word, sub, href) => out.push({ lbl, val, lvl, word, sub, href });
+  // 1 SOH
+  if (st && isNum(st.soh_pct)) {
+    const s = st.soh_pct, l = s >= 85 ? "ok" : s >= 75 ? "warn" : s >= 70 ? "ser" : "crit";
+    tile("Akkuzustand SOH", s + " %", l, (st.soh_guete === "vorlaeufig" ? "vorläufig · " : "belastbar · ") + (l === "ok" ? "gut" : l === "warn" ? "beobachten" : l === "ser" ? "auffällig" : "kritisch"),
+      "≈ " + fmt(st.kapazitaet_schaetzung_ah, 0) + " von " + fmt(st.soh_bezug_ah || CELL_AH, 0) + " Ah · ± " + st.soh_unsicherheit_pct + " % · " + st.soh_n + " Messung(en), " + st.soh_n_gut + " mit ≥ 30 % Hub", "#gesundheit/soh");
+  } else tile("Akkuzustand SOH", "–", "na", cache.sess.err ? "nicht geladen" : (cache.sess.d ? "noch keine Messung" : "wird geladen"), "Braucht: Vollladung → Fahrt (≥ 10 %, genauer ab 30 %) → 2 h Ruhe", "#gesundheit/soh");
+  // 2 Zellabweichung
+  if (f && isNum(f.delta_mv)) {
+    const l = deltaLvl(f), i = dispCurrent(f);
+    tile("Zellabweichung", fmt(f.delta_mv, 0) + " mV", l[0], l[1], (l[2] === "Ruhe" ? "im Stand (|I| < 10 A)" : "unter Last " + fmt(Math.abs(i), 0) + " A – größere Werte normal") + " · Ø " + fmt(f.avg, 3) + " V");
+  } else tile("Zellabweichung", "–", "na", "keine Daten", "");
+  // 3 schwächste Zelle
+  const wk = weakest(f);
+  if (wk && isNum(wk.v)) {
+    const kn = KNOWN[wk.id + ":" + wk.z], dev = isNum(f.median) ? (wk.v - f.median) * 1000 : null;
+    tile("Schwächste Zelle", fmt(wk.v, 3) + " V", kn ? "warn" : "info", kn ? "bekannte Problemzelle" : "Info", "Modul " + wk.id + " · Zelle " + wk.z + (dev !== null ? " · " + sgn(dev, 0) + " mV zum Median" : ""), "#zellen");
+  } else tile("Schwächste Zelle", "–", "na", "keine Daten", "");
+  // 4 Leistungsreserve
+  const res = reserveMv(f);
+  if (res !== null) { const l = reserveLvl(res), t = thr(f); tile("Leistungsreserve", fmt(res, 0) + " mV", l[0], l[1], "schwächste Zelle − Til (" + fmt(t.til, 3) + " V)" + (t.totc !== null ? " · TotC " + fmt(t.totc, 2) : ""), "#gesundheit/schutz"); }
+  else tile("Leistungsreserve", "–", "na", "offen", "BMS meldet keine Til-Schwelle (Frame ohne Til)", "#gesundheit/schutz");
+  // 5 Innenwiderstand
+  if (ri && isNum(ri.median_mohm) && Array.isArray(ri.zellen) && ri.zellen.length) {
+    const n25 = ri.zellen.filter((c) => c.abw_pct > 25).length, n50 = ri.zellen.filter((c) => c.abw_pct > 50).length;
+    const l = n50 ? "crit" : n25 > 3 ? "ser" : n25 ? "warn" : "ok";
+    tile("Innenwiderstand (Median)", fmt(ri.median_mohm, 2) + " mΩ", l, n25 ? n25 + " Zelle(n) > +25 %" : "gleichmäßig", n25 + " von " + ri.zellen.length + " Zellen > +25 % · " + ri.lastspruenge + " Lastsprünge (" + riDays + " T)", "#gesundheit/ri");
+  } else tile("Innenwiderstand (Median)", "–", "na", cache.ri[riDays] && cache.ri[riDays].err ? "nicht geladen" : (cache.ri[riDays] && cache.ri[riDays].d ? "noch keine Lastsprünge" : "wird geladen"), "Aus Lastsprüngen ≥ 50 A – nach ein paar Fahrten", "#gesundheit/ri");
+  // 6 BMS-Zyklus
+  const vz = st && isNum(st.vollzyklen) ? st.vollzyklen : null;
+  tile("BMS-Zyklus", f && isNum(f.ciclo) ? String(f.ciclo) : "–", "info", "Info", vz !== null ? "Pi misst " + fmt(vz, 2) + " Vollzyklen in 30 Tagen" : "Zähler des BMS (Ciclo n.)");
+  // 7 Temperaturfühler
+  if (f && isNum(f.temps_nc)) {
+    const tot = isNum(f.temps_total) ? f.temps_total : 40, l = f.temps_nc === 0 ? "ok" : f.temps_nc <= 11 ? "warn" : "ser";
+    tile("Temperaturfühler ohne Wert", f.temps_nc + " von " + tot, l, f.temps_nc === 0 ? "alle ok" : f.temps_nc <= 11 ? "eingeschränkt (bekannt: 11)" : "mehr als bisher (11)", "Module ganz ohne Fühler siehe „Auffällig“", "#gesundheit/auffaellig");
+  } else tile("Temperaturfühler ohne Wert", "–", "na", "keine Daten", "");
+  // 8 Temperaturspreizung
+  if (f && isNum(f.tmin) && isNum(f.tmax)) {
+    const sp = f.tmax - f.tmin, l = sp <= 5 ? "ok" : sp <= 10 ? "warn" : "ser";
+    tile("Temperaturspreizung", fmt(sp, 1) + " K", l, l === "ok" ? "gleichmäßig" : l === "warn" ? "beobachten" : "ungleichmäßig", fmt(f.tmin, 1) + " … " + fmt(f.tmax, 1) + " °C (nur Fühler mit Wert)");
+  } else tile("Temperaturspreizung", "–", "na", "keine Daten", "");
+  return out;
+}
+
+function renderOverview() {
+  const tiles = healthTiles();
+  $("htiles").innerHTML = tiles.map((t) => {
+    const inner = `<div class="lbl">${esc(t.lbl)}${t.href ? " ›" : ""}</div><div class="val">${esc(t.val)}</div><div class="status-line">${badge(t.lvl, t.word)}</div><div class="sub">${esc(t.sub)}</div>`;
+    return t.href ? `<a class="tile ht ${t.lvl}" href="${t.href}">${inner}</a>` : `<div class="tile ht ${t.lvl}">${inner}</div>`;
+  }).join("");
+  let worst = "ok", n = { warn: 0, ser: 0, crit: 0, na: 0 };
+  for (const t of tiles) { if (RANK[t.lvl] > RANK[worst]) worst = t.lvl; if (n[t.lvl] !== undefined) n[t.lvl]++; }
+  const hasData = !!lastFrame;
+  let head, txt;
+  if (!hasData) { worst = "na"; head = "Noch keine Live-Daten"; txt = "Sobald das BMS Werte liefert, erscheint hier die Bewertung."; }
+  else if (worst === "crit") { head = "Kritisch – bitte prüfen"; txt = n.crit + " Punkt(e) kritisch, " + (n.ser + n.warn) + " weitere zu beobachten."; }
+  else if (worst === "ser") { head = "Auffällig – beobachten"; txt = n.ser + " Punkt(e) auffällig, " + n.warn + " leicht auffällig."; }
+  else if (worst === "warn") { head = "Weitgehend unauffällig"; txt = n.warn + " Punkt(e) zu beobachten (meist bekannte Einschränkungen)."; }
+  else { head = "Unauffällig"; txt = "Alle bewerteten Punkte im grünen Bereich."; }
+  $("verdict").innerHTML = `<div class="verdict ${worst}"><div class="v1">${esc(head)}</div><div class="sub">${esc(txt)}${n.na ? " " + n.na + " Punkt(e) nicht beurteilbar (Daten fehlen oder werden geladen)." : ""}</div></div>`;
+  const a = buildAuff().filter((x) => x.score >= 2).slice(0, 3);
+  $("gtop").innerHTML = a.length ? `<ul class="auff">${a.map(auffItem).join("")}</ul><a class="btn" href="#gesundheit/auffaellig">Alle auffälligen Zellen</a>`
+    : `<div class="empty" style="margin-top:0">${lastFrame ? "<b>Keine Zelle auffällig</b> nach aktueller Spannung und Innenwiderstand." : "Noch keine Daten."}</div>`;
+}
+
+/* ---- Balken mit Zonen ---- */
+function rbar(o) {
+  const p = (v) => clamp((v - o.lo) / (o.hi - o.lo), 0, 1) * 100;
+  const zones = (o.zones || []).map(([a, b, c]) => `<i class="z ${c}" style="left:${p(a)}%;width:${Math.max(0, p(b) - p(a))}%"></i>`).join("");
+  const ticks = (o.ticks || []).map((t) => `<i class="tk" style="left:${p(t.v)}%"></i>`).join("");
+  const marks = (o.marks || []).map((m) => `<b class="mk ${m.pos || ""}" style="left:${p(m.v)}%"><span>${esc(m.l)}</span></b>`).join("");
+  const sorted = (o.ticks || []).slice().sort((a, b) => a.v - b.v);
+  const lbls = sorted.map((t, i) => {
+    const pc = p(t.v), al = pc < 8 ? "l" : pc > 92 ? "r" : "";
+    return `<span class="${al}" style="left:${pc}%;top:${(i % 2) * 16}px">${esc(t.l)}</span>`;
+  }).join("");
+  return `<div class="rb" role="img" aria-label="${esc(o.aria || "")}">${zones}${ticks}${marks}</div><div class="rscale" style="height:${(o.ticks || []).length > 1 ? 32 : 16}px" aria-hidden="true">${lbls}</div>`;
+}
+const limRow = (name, valHtml, bar, lines) => `<div class="lim-row"><div class="hd"><span class="nm">${name}</span><span class="lv">${valHtml}</span></div>${bar || ""}${(lines || []).map((l) => `<div class="tx">${l}</div>`).join("")}</div>`;
+const mvTxt = (v) => v === null || !isNum(v) ? "–" : sgn(v, 0) + " mV";
+
+function renderSchutz() {
+  const f = lastFrame, st = lastStatus || {}, sess = cache.sess.d && cache.sess.d.stats;
+  if (!f) { $("schutz").innerHTML = '<div class="empty"><b>Noch keine Live-Daten.</b> Sobald das BMS Werte liefert, erscheinen hier Schwellen, Grenzen und der BMS-Status.</div>'; return; }
+  const t = thr(f), est = t.est ? " (Basiswert, BMS meldet diese Schwelle nicht)" : "";
+  let h = "";
+  // dynamische Schwellen
+  const row = (nm, key, desc) => `<tr><td>${nm}</td><td>${fmt(BASE[key], 2)} V</td><td>${t.totc === null ? "–" : "× " + fmt(t.totc, 3)}</td><td><b>${t[key] === null ? "–" : fmt(t[key], 3) + " V"}</b></td></tr>`;
+  h += `<div class="lim-row"><div class="hd"><span class="nm">Dynamische BMS-Schwellen</span><span class="lv">TotC ${t.totc === null ? "–" : fmt(t.totc, 3)}</span></div>
+    <div class="tw"><table class="dt"><thead><tr><th>Schwelle</th><th>Basis</th><th>Faktor</th><th>Aktuell</th></tr></thead><tbody>${row("Tl", "tl")}${row("Til", "til")}${row("Tih", "tih")}</tbody></table></div>
+    <div class="tx">Tl = untere Abschaltgrenze, Til = Beginn der Abregelung, Tih = obere Schwelle. Aktuell = Basis × TotC. TotC (0,85 … 1,0) senkt die Schwellen je nach Strom und Temperatur; 1,0 = keine Absenkung.${t.est ? " Fehlende Werte sind hier aus den Basiswerten geschätzt." : ""}</div></div>`;
+  // Zellspannungsfenster
+  const zones = [[2.8, t.etl, "crit"], [t.etl, t.etil, "crit"], [t.etil, t.etil + 0.05, "crit"], [t.etil + 0.05, t.etil + 0.15, "ser"], [t.etil + 0.15, t.etil + 0.30, "warn"], [t.etil + 0.30, 4.20, "ok"], [4.20, 4.30, "crit"]];
+  const rv = reserveMv(f), rvl = reserveLvl(rv);
+  const dTl = isNum(f.vmin) ? (f.vmin - t.etl) * 1000 : null, dTih = isNum(f.vmax) ? (f.vmax - t.etih) * 1000 : null, d420 = isNum(f.vmax) ? (4.20 - f.vmax) * 1000 : null;
+  const wk = weakest(f);
+  h += limRow("Zellspannung: schwächste / stärkste Zelle", `${fmt(f.vmin, 3)} / ${fmt(f.vmax, 3)} V`,
+    rbar({ lo: 2.8, hi: 4.3, zones, ticks: [{ v: t.etl, l: "Tl " + fmt(t.etl, 2) }, { v: t.etil, l: "Til " + fmt(t.etil, 2) }, { v: t.etih, l: "Tih " + fmt(t.etih, 2) }, { v: 4.20, l: "4,20 V" }],
+      marks: [isNum(f.vmin) ? { v: f.vmin, l: "min", pos: "r" } : null, isNum(f.vmax) ? { v: f.vmax, l: "max", pos: "l" } : null].filter(Boolean), aria: "Zellspannungen zwischen Abschaltgrenze und 4,20 Volt" }),
+    [`schwächste Zelle${wk ? " (Modul " + esc(wk.id) + " Z" + wk.z + ")" : ""} − Til${t.til === null ? est : ""}: <b>${mvTxt(rv === null && isNum(f.vmin) ? (f.vmin - t.etil) * 1000 : rv)}</b> ${badge(rvl[0], "Leistungsreserve " + rvl[1])}`,
+     `schwächste Zelle − Tl (Abschaltung): <b>${mvTxt(dTl)}</b>`,
+     `stärkste Zelle − Tih: <b>${mvTxt(dTih)}</b> · bis 4,20 V (Zellmaximum): <b>${mvTxt(d420)}</b>`,
+     "Zonen oberhalb Til: rot &lt; 50 mV, orange &lt; 150 mV, gelb &lt; 300 mV Reserve. Zellen oberhalb Tih sind im Normalbetrieb unkritisch; die echte Obergrenze ist 4,20 V."]);
+  // Temperatur
+  const hasT = isNum(f.tmin) && isNum(f.tmax);
+  const tl = !hasT ? ["na", "keine Daten"] : f.tmax >= 70 ? ["crit", "Übertemperatur"] : f.tmax > 40 ? ["warn", "zu warm zum Laden"] : f.tmin < 0 ? ["warn", "zu kalt zum Laden"] : ["ok", "im Ladefenster"];
+  h += limRow("Temperatur (nur Fühler mit Wert)", hasT ? `${fmt(f.tmin, 1)} … ${fmt(f.tmax, 1)} °C` : "–",
+    hasT ? rbar({ lo: -20, hi: 80, zones: [[-20, 0, "warn"], [0, 40, "ok"], [40, 70, "warn"], [70, 80, "crit"]], ticks: [{ v: 0, l: "0 °C" }, { v: 40, l: "40 °C" }, { v: 70, l: "70 °C" }],
+      marks: [{ v: f.tmin, l: "min", pos: "r" }, { v: f.tmax, l: "max", pos: "l" }], aria: "Temperatur im Verhältnis zum Ladefenster 0 bis 40 Grad" }) : "",
+    [`${badge(tl[0], tl[1])} Laden nur bei 0 … 40 °C (Kokam-Datenblatt), BMS-Abschaltung bei 70 °C.`,
+     hasT ? `Abstand kälteste Stelle zu 0 °C: <b>${fmt(f.tmin, 1)} K</b> · wärmste Stelle zu 40 °C: <b>${fmt(40 - f.tmax, 1)} K</b> · zu 70 °C: <b>${fmt(70 - f.tmax, 1)} K</b>` : "Alle Fühler ohne Wert.",
+     isNum(f.temps_nc) ? `${f.temps_nc} von ${isNum(f.temps_total) ? f.temps_total : 40} Fühlern ohne Wert (N.C.) – echte Extremwerte können dort liegen.` : ""].filter(Boolean));
+  // SOC
+  const soc = f.soc_pct, sl = !isNum(soc) ? ["na", "keine Daten"] : soc < 15 ? ["crit", "LOW POWER (−30 % Leistung)"] : soc < 18 ? ["ser", "unter SOCpreMin"] : ["ok", "ok"];
+  h += limRow("Ladezustand (BMS-SOC)", isNum(soc) ? fmt(soc, 1) + " %" : "–",
+    isNum(soc) ? rbar({ lo: 0, hi: 100, zones: [[0, 15, "crit"], [15, 18, "ser"], [18, 100, "ok"]], ticks: [{ v: 15, l: "15 %" }, { v: 18, l: "18 %" }], marks: [{ v: soc, l: fmt(soc, 0) + " %", pos: soc > 90 ? "r" : "" }], aria: "Ladezustand gegenüber 15 und 18 Prozent" }) : "",
+    [`${badge(sl[0], sl[1])} SOCMin 15 %: darunter LOW POWER (Leistung −30 %). SOCpreMin 18 %: Vorwarnung.`, isNum(soc) ? `Abstand zu SOCMin: <b>${fmt(soc - 15, 1)} Prozentpunkte</b> ≈ ${fmt((soc - 15) / 100 * (st.kapazitaet_ah || 90), 1)} Ah` : ""]);
+  // Strom
+  const i = dispCurrent(f), ia = i === null ? null : Math.abs(i);
+  const il = ia === null ? ["na", "keine Daten"] : ia >= 300 ? ["crit", "über Spitzenstrom"] : ia > 100 ? ["warn", "über Dauerstrom"] : ["ok", "im Dauerbereich"];
+  h += limRow("Strom (Betrag)", ia === null ? "–" : `${sgn(i, 1, 0.5)} A · ${fmt(ia / CELL_AH, 2)} C`,
+    ia === null ? "" : rbar({ lo: 0, hi: 320, zones: [[0, 100, "ok"], [100, 300, "warn"], [300, 320, "crit"]], ticks: [{ v: 100, l: "100 A Dauer" }, { v: 300, l: "300 A Spitze" }], marks: [{ v: ia, l: fmt(ia, 0) + " A", pos: ia < 15 ? "l" : "" }], aria: "Strom gegenüber Dauer- und Spitzenstrom" }),
+    [`${badge(il[0], il[1])} Kokam SLPB 100 Ah: Dauer 100 A (1 C), Spitze 300 A (nur kurz).`, f.pwm !== undefined ? `PWM des BMS: <b>${fmt(f.pwm, 0)} %</b>` : ""].filter(Boolean));
+  // Kapazität
+  const cap = isNum(st.kapazitaet_ah) ? st.kapazitaet_ah : null, est2 = sess && isNum(sess.kapazitaet_schaetzung_ah) ? sess.kapazitaet_schaetzung_ah : null;
+  const capLines = [`Das BMS rechnet mit <b>${fmt(cap, 0)} Ah</b>, die Zelle hat <b>100 Ah</b> Nennkapazität → ${cap ? fmt(cap / CELL_AH * 100, 0) : "–"} % Alterungsreserve eingerechnet. SOH bezieht sich auf 100 Ah.`];
+  if (est2 !== null && cap) capLines.push(est2 < cap - 3 ? `${badge("warn", "Schätzung unter BMS-Wert")} Gemessene Kapazität ≈ <b>${fmt(est2, 0)} Ah</b> &lt; ${fmt(cap, 0)} Ah: das BMS zeigt dann zu viel Restladung an.` : `Gemessene Kapazität ≈ <b>${fmt(est2, 0)} Ah</b> (SOH-Schätzung) – passt zum BMS-Wert.`);
+  h += limRow("Kapazität", cap === null ? "–" : `${fmt(cap, 0)} Ah <span class="sub">(Nenn 100 Ah)</span>`,
+    cap === null ? "" : rbar({ lo: 0, hi: 110, zones: [[0, 70, "crit"], [70, 85, "ser"], [85, 110, "ok"]], ticks: [{ v: 100, l: "100 Ah Nenn" }], marks: est2 !== null && est2 < cap ? [{ v: cap, l: "BMS " + fmt(cap, 0), pos: "l" }, { v: est2, l: "gem. " + fmt(est2, 0), pos: "r" }] : [{ v: cap, l: "BMS " + fmt(cap, 0), pos: "r" }].concat(est2 !== null ? [{ v: est2, l: "gem. " + fmt(est2, 0), pos: "l" }] : []), aria: "BMS-Kapazität gegenüber Nennkapazität" }), capLines);
+  // Balancing
+  const bal = /equilibratura/i.test(f.mode || "");
+  h += limRow("Balancing", bal ? badge("info", "läuft") : badge("ok", "nicht aktiv"), "", [
+    "Regel: nur am Ladeende, max. 0,5 A Ausgleichsstrom, max. 10 × 30 min. Beim Fahren und im Stand gleicht das BMS nichts aus.",
+    `Ende-Laden-Flag (Fine Carica): <b>${esc(f.fine_carica || "–")}</b> · Zellabweichung jetzt <b>${fmt(f.delta_mv, 0)} mV</b> (Ziel nach dem Balancing &lt; 10 mV)`]);
+  // BMS-Status
+  const al = f.alarm ? badge("crit", ALARM_TXT[f.alarm] ? ALARM_TXT[f.alarm].split(":")[1].split("(")[0].trim() : "Sperre") : badge("ok", "kein Alarm");
+  const fw = f.fw || st.bms_firmware, ev = Array.isArray(st.bms_ereignisse) ? st.bms_ereignisse : [];
+  const EV = { fw: "Firmware gemeldet", sperre_laden: "Fahrzeug gesperrt – laden (Veicolo in Blocco)", ub_anzahl: "Modulanzahl (UB) ändern gemeldet", sleep: "Schlafmodus", init: "Initialisierung" };
+  h += `<div class="lim-row"><div class="hd"><span class="nm">BMS-Status</span><span class="lv">${al}</span></div>
+    <dl><dt>Modus</dt><dd>${esc(f.mode || "–")}</dd><dt>Alarm / Sperre</dt><dd>${f.alarm ? esc(ALARM_TXT[f.alarm] || "BMS-Sperre") : "keiner"}</dd>
+    <dt>Ende Laden</dt><dd>${esc(f.fine_carica || "–")}</dd><dt>Firmware</dt><dd>${esc(fw || "wird beim BMS-Start gemeldet")}</dd>
+    <dt>BMS-Zyklus</dt><dd>${isNum(f.ciclo) ? f.ciclo : "–"}</dd><dt>Statuszähler S</dt><dd>${isNum(f.s) ? f.s : "–"}</dd></dl>
+    <div class="nm" style="font-size:13px">Letzte BMS-Ereignisse</div>
+    ${ev.length ? `<ul class="ev">${ev.slice().reverse().map((e) => `<li><b>${isNum(e[0]) ? dt2(e[0]) : "–"}</b> · ${esc(EV[e[1]] || e[1])}${e[2] && e[1] !== "fw" ? " – <span class=\"nc\">" + esc(e[2]) + "</span>" : ""}</li>`).join("")}</ul>` : '<div class="tx">Keine Ereignisse seit dem Start des Loggers (Meldungen erscheinen beim Einschalten des BMS).</div>'}</div>`;
+  $("schutz").innerHTML = h;
+}
+
+/* ---- Auffällige Zellen ---- */
+function buildAuff() {
+  const f = lastFrame, ri = riData(), map = {}, rest = isRest(f);
+  const get = (id, z) => map[id + ":" + z] || (map[id + ":" + z] = { id, z, v: null, dev: null, r: null, abw: null, n: null, reasons: [], score: 0, known: !!KNOWN[id + ":" + z] });
+  if (f && isNum(f.median)) for (const m of frameMods(f)) (m.cells || []).forEach((v, i) => {
+    const dev = (v - f.median) * 1000, a = Math.abs(dev), id = short(m.id);
+    const lim2 = rest ? 30 : 150, lim3 = rest ? 100 : 300;
+    const c = get(id, i + 1); c.v = v; c.dev = dev;
+    if (a > lim2) { const s = a > lim3 ? 3 : 2; c.score += s; c.reasons.push(`Spannung ${dev < 0 ? "▼" : "▲"} ${sgn(dev, 0)} mV zum Median (${rest ? "Ruhe" : "unter Last"}, Grenze ${lim2} mV)`); }
+  });
+  if (ri && Array.isArray(ri.zellen)) for (const r of ri.zellen) {
+    const c = get(r.id, r.z); c.r = r.r_mohm; c.abw = r.abw_pct; c.n = r.n;
+    if (isNum(r.abw_pct) && r.abw_pct > 25) { c.score += r.abw_pct > 50 ? 3 : 2; c.reasons.push(`Innenwiderstand ${fmt(r.r_mohm, 2)} mΩ = ${sgn(r.abw_pct, 0)} % zum Median${r.n < 5 ? " (nur " + r.n + " Lastsprünge, unsicher)" : ""}`); }
+  }
+  for (const k of Object.keys(KNOWN)) { const [id, z] = k.split(":"); const c = get(id, +z); c.known = true; }
+  const out = [];
+  for (const c of Object.values(map)) {
+    if (c.known) { c.score += 1; c.reasons.push(c.reasons.length ? "bekannte Problemzelle (Vorbesitzer/Auswertung)" : "bekannte Problemzelle – aktuell unauffällig"); }
+    if (c.score > 0) out.push(c);
+  }
+  out.sort((a, b) => b.score - a.score || Math.abs(b.dev || 0) - Math.abs(a.dev || 0));
+  return out;
+}
+function auffItem(c) {
+  const lvl = c.score >= 4 ? "crit" : c.score >= 3 ? "ser" : c.score >= 2 ? "warn" : "info";
+  const vals = [c.v !== null ? fmt(c.v, 3) + " V" : null, c.dev !== null ? sgn(c.dev, 0) + " mV" : null, c.r !== null ? fmt(c.r, 2) + " mΩ (" + sgn(c.abw, 0) + " %)" : null].filter(Boolean).join(" · ");
+  return `<li class="${lvl === "info" ? "" : lvl}"><div class="h"><span>${esc(c.id)} · Zelle ${c.z}</span>${badge(lvl, lvl === "crit" ? "kritisch" : lvl === "ser" ? "auffällig" : lvl === "warn" ? "beobachten" : "bekannt")}</div><ul>${c.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${vals ? `<div class="vals">${esc(vals)}</div>` : ""}</li>`;
+}
+function renderAuff() {
+  const f = lastFrame;
+  if (!f) { $("auff").innerHTML = '<div class="empty"><b>Noch keine Live-Daten.</b> Die Liste kombiniert aktuelle Zellspannung, Innenwiderstand und bekannte Problemzellen.</div>'; return; }
+  const list = buildAuff(), rest = isRest(f), c = cache.ri[riDays];
+  let h = `<div class="card" style="margin-top:10px">Kriterien: Spannung weicht um mehr als ${rest ? "30 mV (Ruhe, |I| &lt; 10 A)" : "150 mV (unter Last; im Stand besser beurteilbar)"} vom Median ab · Innenwiderstand mehr als +25 % über dem Median · bekannte Problemzellen (b2-5f Z3, b2-37 Z3, b2-61 Z2) immer gelistet.${!riData() ? " <b>Innenwiderstand: " + (c && c.err ? "nicht geladen" : c && c.d ? "noch keine Lastsprünge" : "wird geladen …") + "</b>" : ""}</div>`;
+  h += list.length ? `<ul class="auff" style="margin-top:10px">${list.map(auffItem).join("")}</ul>` : '<div class="empty"><b>Keine Zelle auffällig.</b></div>';
+  // Module ganz ohne Temperaturfühler
+  const nt = frameMods(f).filter((m) => Array.isArray(m.temps) && m.temps.length && m.temps.every((t) => t === null || t === undefined));
+  h += `<h3>Module ohne Temperaturfühler</h3>` + (nt.length ? `<div class="card" style="margin-top:0">${nt.map((m) => `<b>${esc(short(m.id))}</b>`).join(", ")} – hier ist keine Temperatur sichtbar. ${nt.length} Modul(e), insgesamt ${isNum(f.temps_nc) ? f.temps_nc : "?"} Fühler N.C.</div>` : '<div class="empty" style="margin-top:0">Jedes Modul hat mindestens einen Fühler mit Wert.</div>');
+  $("auff").innerHTML = h;
+}
+
+/* ---- SOH ---- */
+function renderSoh() {
+  const c = cache.sess;
+  if (!c.d) { $("sohbox").innerHTML = `<div class="empty"><b>${c.err ? "Statistik konnte nicht geladen werden." : "Wird geladen …"}</b></div>`; return; }
+  const st = c.d.stats || {}, ms = Array.isArray(st.soh_messungen) ? st.soh_messungen : [];
+  let h = "";
+  if (isNum(st.soh_pct)) {
+    const l = st.soh_pct >= 85 ? "ok" : st.soh_pct >= 75 ? "warn" : st.soh_pct >= 70 ? "ser" : "crit";
+    h += `<div class="verdict ${l}"><div class="sub">Akkuzustand SOH (Schätzung, Bezug ${fmt(st.soh_bezug_ah || CELL_AH, 0)} Ah)</div><div class="v1" style="font-size:34px">${st.soh_pct} % ${badge(l, st.soh_guete === "vorlaeufig" ? "vorläufig" : "belastbar")}</div>
+      <div class="sub">≈ ${fmt(st.kapazitaet_schaetzung_ah, 0)} Ah · ± ${st.soh_unsicherheit_pct} % · ${st.soh_n} Messung(en), davon ${st.soh_n_gut} mit ≥ 30 % Hub</div></div>`;
+  } else h += `<div class="empty"><b>Noch keine SOH-Messung.</b> Braucht: Vollladung (BMS-SOC ≥ 99,5 %) → Fahrt mit mindestens 10 % Hub (genauer ab 30 %) → mindestens 2 h Ruhe bzw. Stand ohne Laden dazwischen.</div>`;
+  if (ms.length) {
+    h += `<h3>Einzelmessungen</h3><div class="card" style="margin-top:0"><div class="tw"><table class="dt"><thead><tr><th>Datum</th><th>Hub</th><th>Kapaz.</th><th>SOH</th><th>Güte</th></tr></thead><tbody>${ms.slice().reverse().map((m) => {
+      const good = isNum(m.hub_pct) && m.hub_pct >= 30;
+      return `<tr><td>${isNum(m.ende) ? new Date(m.ende * 1000).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) : "–"}</td><td>${fmt(m.hub_pct, 1)} %<br><span class="nc">${fmt(m.ah, 1)} Ah entn.</span></td><td>${fmt(m.kapazitaet_ah, 1)} Ah</td><td>${fmt(m.soh_pct, 1)} %</td><td>${good ? "✓" : "!"}<span class="sr">${good ? " belastbar" : " vorläufig"}</span></td></tr>`;
+    }).join("")}</tbody></table></div><div class="note">Hub = Ladezustandsänderung von voll bis zur Ruhespannung (darunter: entnommene Ah); Güte: ✓ belastbar (ab 30 % Hub), ! vorläufig. Zusätzlich je Messung gespeichert: Ruhedauer und SOC am Ende (aus der Ruhespannung).</div></div>`;
+  }
+  h += `<h3>So wird gemessen</h3><div class="card" style="margin-top:0"><p>1. <b>Start:</b> letzter Messpunkt nach Vollladung mit BMS-SOC ≥ 99,5 % (nicht fahrend) gilt als 100 %.</p>
+    <p>2. <b>Entnahme:</b> die vom BMS gezählten Amperestunden bis zur nächsten Ruhe (≥ 2 h oder Pause von ≥ 2 h mit Stromfluss &lt; 5 A beim Wiedereinschalten). Zwischenladen verwirft die Messung; Rekuperation bergab nicht.</p>
+    <p>3. <b>Ende:</b> der SOC am Ende wird aus der <b>Ruhespannung</b> abgeschätzt (generische NMC-Tabelle, Fehler grob ± 5–10 % SOC).</p>
+    <p>4. <b>Kapazität = entnommene Ah ÷ Hub</b>; SOH = Kapazität ÷ 100 Ah (Nennkapazität der Zelle). Beispiel: 55 Ah bei 60 % Hub → 91,7 Ah → 92 %.</p>
+    <p>5. <b>Gewichtung:</b> lange Fahrten zählen mit Hub² mehr (Fehler der Ruhespannung wirkt bei kleinem Hub stärker). Je Vollladung wird nur die Messung mit dem größten Hub gezählt.</p>
+    <p class="note">Die Schätzung ist experimentell: als Tendenz über Wochen lesen, nicht als Einzelwert. Das BMS rechnet unabhängig davon mit ${fmt(lastStatus && lastStatus.kapazitaet_ah, 0)} Ah.</p></div>`;
+  $("sohbox").innerHTML = h;
+}
+
+/* ---- Innenwiderstand ---- */
+let riSort = { k: "abw", dir: -1 }, riAll = false;
+const RIC = { cells: [], xs: [] };
+function renderRiPane() {
+  const c = cache.ri[riDays], d = c && c.d;
+  if (!d) {
+    $("risum").innerHTML = `<div class="empty">${c && c.err ? "<b>Innenwiderstand konnte nicht geladen werden.</b> Pi erreichbar? Nach 30 s wird es erneut versucht, oder oben „Neu berechnen“." : "<b>Wird berechnet …</b> (kann auf dem Pi einige Sekunden dauern)"}</div>`;
+    $("richartbox").hidden = true; $("ritable").innerHTML = ""; return;
+  }
+  const cells = Array.isArray(d.zellen) ? d.zellen : [];
+  $("risum").innerHTML = `<div class="tiles four" style="margin-top:10px"><div class="tile"><div class="lbl">Median aller Zellen</div><div class="val">${isNum(d.median_mohm) ? fmt(d.median_mohm, 2) + " mΩ" : "–"}</div></div>
+    <div class="tile"><div class="lbl">Lastsprünge ausgewertet</div><div class="val">${isNum(d.lastspruenge) ? d.lastspruenge : "–"}</div><div class="sub">letzte ${riDays} Tage</div></div>
+    <div class="tile"><div class="lbl">Zellen &gt; +25 %</div><div class="val">${cells.filter((x) => x.abw_pct > 25).length}</div><div class="sub">von ${cells.length} Zellen</div></div>
+    <div class="tile"><div class="lbl">Zellen &gt; +50 %</div><div class="val">${cells.filter((x) => x.abw_pct > 50).length}</div><div class="sub">deutlich erhöht</div></div></div>`;
+  if (!cells.length) {
+    $("richartbox").hidden = true; $("ritable").innerHTML = `<div class="empty"><b>Noch keine Lastsprünge.</b> Der Innenwiderstand wird aus Sprüngen von mindestens 50 A zwischen zwei Messpunkten berechnet – nach ein paar Fahrten mit Beschleunigen/Bremsen erscheint er hier. Notfalls oben „30 Tage“ wählen.</div>`; return;
+  }
+  $("richartbox").hidden = false;
+  RIC.cells = cells; RIC.median = d.median_mohm; drawRi();
+  const rows = cells.slice().sort((a, b) => {
+    const k = riSort.k; let x, y;
+    if (k === "id") { x = a.id + a.z; y = b.id + b.z; return riSort.dir * (x < y ? -1 : x > y ? 1 : 0); }
+    x = k === "r" ? a.r_mohm : k === "n" ? a.n : a.abw_pct; y = k === "r" ? b.r_mohm : k === "n" ? b.n : b.abw_pct;
+    return riSort.dir * ((x || 0) - (y || 0));
+  });
+  const shown = riAll ? rows : rows.slice(0, 10);
+  const th = (k, l) => `<th scope="col" ${riSort.k === k ? `aria-sort="${riSort.dir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" data-k="${k}">${l}${riSort.k === k ? (riSort.dir > 0 ? " ▲" : " ▼") : ""}</button></th>`;
+  $("ritable").innerHTML = `<div class="card" style="margin-top:0"><div class="tw"><table class="dt"><thead><tr>${th("id", "Zelle")}${th("r", "mΩ")}${th("abw", "Abw. %")}${th("n", "Sprünge")}</tr></thead><tbody>${shown.map((x) => {
+    const l = riLvl(x.abw_pct), kn = KNOWN[x.id + ":" + x.z];
+    return `<tr><td>${esc(x.id)} Z${x.z}${kn ? " ◆" : ""}</td><td>${fmt(x.r_mohm, 2)}</td><td>${isNum(x.abw_pct) ? `<span class="badge ${l === "" ? "" : l}">${sgn(x.abw_pct, 0)} %${l === "crit" ? " ✕" : l === "ser" ? " ▲" : l === "warn" ? " !" : ""}</span>` : "–"}</td><td>${x.n}${x.n < 5 ? " (unsicher)" : ""}</td></tr>`;
+  }).join("")}</tbody></table></div>
+  ${rows.length > 10 ? `<button type="button" class="btn" id="riall">${riAll ? "Nur die ersten 10" : "Alle " + rows.length + " Zellen anzeigen"}</button>` : ""}<div class="note">◆ = bekannte Problemzelle. ✕ &gt; +50 %, ▲ &gt; +25 %, ! &gt; +10 %. Spaltenköpfe sortieren.</div></div>`;
+}
+function drawRi() {
+  const cv = $("c_ri"), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (w < 20) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const cells = RIC.cells, med = RIC.median;
+  const muted = css("--muted"), line = css("--line"), series = css("--series"), surf2 = css("--surface-2"), text = css("--text-2");
+  g.font = "11px system-ui, sans-serif";
+  if (!cells.length) return;
+  const mx = Math.max(...cells.map((c) => c.r_mohm), med || 0) * 1.12, L = 36, R = 6, T = 14, B = 20, pw = w - L - R, ph = h - T - B, bw = pw / cells.length;
+  const Y = (v) => T + (1 - v / mx) * ph;
+  g.textBaseline = "middle"; g.textAlign = "right";
+  for (const tk of niceTicks(0, mx, 4)) { const y = Math.round(Y(tk)) + .5; g.strokeStyle = line; g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke(); g.fillStyle = muted; g.fillText(fmt(tk, mx < 5 ? 1 : 0), L - 5, y); }
+  RIC.xs = [];
+  cells.forEach((c, i) => {
+    const x = L + i * bw, mod = Math.floor(i / 3);
+    if (mod % 2 === 0) { g.fillStyle = surf2; g.globalAlpha = .55; g.fillRect(x, T, bw * 3 > pw - i * bw ? pw - i * bw : bw * 3, ph); g.globalAlpha = 1; }
+  });
+  cells.forEach((c, i) => {
+    const x = L + i * bw, l = riLvl(c.abw_pct);
+    g.fillStyle = l === "crit" ? css("--critical") : l === "ser" ? css("--serious") : l === "warn" ? css("--warning") : series;
+    const y = Y(Math.max(c.r_mohm, 0)); g.fillRect(x + 1, y, Math.max(1, bw - 2), Y(0) - y);
+    if (c.abw_pct > 25) { g.fillStyle = text; g.beginPath(); g.moveTo(x + bw / 2, y - 3); g.lineTo(x + bw / 2 - 3.5, y - 9); g.lineTo(x + bw / 2 + 3.5, y - 9); g.fill(); }
+    RIC.xs.push(x + bw / 2);
+  });
+  if (isNum(med)) { g.strokeStyle = text; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(L, Y(med)); g.lineTo(w - R, Y(med)); g.stroke(); g.setLineDash([]); g.lineWidth = 1; }
+  g.fillStyle = muted; g.textBaseline = "alphabetic";
+  g.textAlign = "left"; g.fillText("Modul 1", L, h - 5); g.textAlign = "right"; g.fillText("Modul " + Math.ceil(cells.length / 3), w - R, h - 5);
+  g.textAlign = "center"; g.fillText("Pack-Reihenfolge", L + pw / 2, h - 5);
+  $("rittl").textContent = "Median " + fmt(med, 2) + " mΩ";
+  cv.setAttribute("aria-label", "Innenwiderstand je Zelle, Median " + fmt(med, 2) + " Milliohm, " + cells.filter((c) => c.abw_pct > 25).length + " Zellen über 25 Prozent Abweichung. Details in der Tabelle darunter.");
+  if (RIC.sel !== undefined && RIC.sel !== null && cells[RIC.sel]) { const x = L + RIC.sel * bw; g.strokeStyle = text; g.lineWidth = 2; g.strokeRect(x + .5, T, bw - 1, ph); g.lineWidth = 1; }
+}
+function riPick(ev) {
+  const cv = $("c_ri"), r = cv.getBoundingClientRect(), p = ev.touches ? ev.touches[0] : ev;
+  const x = p.clientX - r.left, L = 36, R = 6, bw = (cv.clientWidth - L - R) / (RIC.cells.length || 1);
+  const i = Math.floor((x - L) / bw);
+  if (i < 0 || i >= RIC.cells.length) return;
+  RIC.sel = i; drawRi();
+  const c = RIC.cells[i], kn = KNOWN[c.id + ":" + c.z];
+  $("ridetail").innerHTML = `<b>${esc(c.id)} · Zelle ${c.z}</b>: ${fmt(c.r_mohm, 2)} mΩ (${sgn(c.abw_pct, 0)} % zum Median) · ${c.n} Lastsprünge${c.n < 5 ? " (unsicher)" : ""}${kn ? " · bekannte Problemzelle" : ""}`;
+  const tip = cv.parentElement.querySelector(".tip");
+  tip.textContent = `${c.id} Z${c.z}: ${fmt(c.r_mohm, 2)} mΩ`; tip.style.display = "block";
+  tip.style.left = clamp(RIC.xs[i], 60, cv.clientWidth - 50) + "px"; tip.style.top = "56px";
+}
+$("c_ri").addEventListener("pointerdown", riPick);
+$("c_ri").addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") riPick(e); });
+$("c_ri").addEventListener("pointerleave", () => { $("c_ri").parentElement.querySelector(".tip").style.display = "none"; });
+$("ridays").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  riDays = +b.dataset.d; for (const x of $("ridays").children) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); }
+  RIC.sel = null; $("ridetail").textContent = ""; ensureRi(); renderRiPane();
+});
+$("rireload").addEventListener("click", () => ensureRi(true));
+$("ritable").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "riall") { riAll = !riAll; renderRiPane(); return; }
+  const k = b.dataset.k; if (!k) return;
+  riSort = riSort.k === k ? { k, dir: -riSort.dir } : { k, dir: k === "id" ? 1 : -1 }; renderRiPane();
+});
+
+function renderHealth() {
+  if (curSub === "uebersicht") renderOverview();
+  else if (curSub === "schutz") renderSchutz();
+  else if (curSub === "ri") renderRiPane();
+  else if (curSub === "auffaellig") renderAuff();
+  else if (curSub === "soh") renderSoh();
+}
+
+/* ------------------------------------------------------------------ Zellen */
+function devClass(mv) { const a = Math.abs(mv); return a > 100 ? "crit" : a > 30 ? "ser" : a > 10 ? "warn" : ""; }
+let selCell = null;
+function renderCells() {
+  const f = lastFrame, body = $("cellbody");
+  const mods = frameMods(f);
+  if (!f || !mods.length) {
+    body.innerHTML = '<tr><td colspan="5" class="t nc" style="text-align:left">Noch keine Daten vom BMS.</td></tr>';
+    $("zsum").innerHTML = "Noch keine Zelldaten. Sobald das BMS sendet, erscheinen hier alle 60 Zellen nach Modul-ID.";
+    $("zlegend").innerHTML = ""; return;
+  }
+  const view = curView, med = f.median, rim = riMapOf(riData());
+  const rc = cache.ri[riDays];
+  let sum = `Median <b>${fmt(med, 3)} V</b> · Spannweite <b>${fmt(f.delta_mv, 0)} mV</b> · Summe ${fmt(f.sum_cells, 1)} V · ${f.temps_nc !== undefined ? f.temps_nc + " Temperaturfühler ohne Wert" : ""}`;
+  if (view === "ri") sum = riData() ? `Median Innenwiderstand <b>${fmt(riData().median_mohm, 2)} mΩ</b> · ${riData().lastspruenge} Lastsprünge (${riDays} Tage)` : (rc && rc.err ? "Innenwiderstand konnte nicht geladen werden." : "Innenwiderstand wird berechnet …");
+  $("zsum").innerHTML = sum;
+  const rows = [];
+  for (const m of mods) {
+    const id = short(m.id), cs = Array.isArray(m.cells) ? m.cells : [];
     let tds = "";
-    m.cells.forEach((v, i) => {
-      const dev = (v - med) * 1000;
-      const c = devClass(dev);
-      const ar = c ? (dev < 0 ? "▼" : "▲") : "";
+    cs.forEach((v, i) => {
+      const z = i + 1, dev = (v - med) * 1000, key = id + ":" + z;
+      let c = "", txt = "", ar = "", aria = "";
+      if (view === "spannung") { c = devClass(dev); ar = c ? (dev < 0 ? "▼" : "▲") : ""; txt = fmt(v, 3); }
+      else if (view === "abweichung") { c = devClass(dev); ar = c ? (dev < 0 ? "▼" : "▲") : ""; txt = sgn(dev, 0, 0.5); }
+      else { const r = rim[key]; if (r) { c = riLvl(r.abw_pct); ar = c === "crit" || c === "ser" ? "▲" : ""; txt = fmt(r.r_mohm, 2); } else txt = "–"; }
       let tag = "";
-      if (f.vmin_ref[0] === m.nr && f.vmin_ref[1] === i + 1) tag = "min";
-      if (f.vmax_ref[0] === m.nr && f.vmax_ref[1] === i + 1) tag = "max";
-      tds += `<td><span class="chip ${c} ${tag ? "ext" : ""}" data-tag="${tag}" data-m="${m.nr}" data-z="${i + 1}" data-v="${v}" data-dev="${dev.toFixed(1)}" data-id="${m.id}" role="button" tabindex="0" aria-label="Modul ${m.nr} Zelle ${i + 1}: ${v.toFixed(3)} V, ${dev >= 0 ? "+" : ""}${dev.toFixed(0)} mV zum Median${tag ? ", " + (tag === "min" ? "niedrigste" : "höchste") + " Zelle" : ""}">${v.toFixed(3)}${ar ? `<span class="ar">${ar}</span>` : ""}</span></td>`;
+      if (view !== "ri" && Array.isArray(f.vmin_ref) && f.vmin_ref[0] === m.nr && f.vmin_ref[1] === z) tag = "min";
+      if (view !== "ri" && Array.isArray(f.vmax_ref) && f.vmax_ref[0] === m.nr && f.vmax_ref[1] === z) tag = "max";
+      aria = `Modul ${id}, Zelle ${z}: ${fmt(v, 3)} V, ${sgn(dev, 0)} mV zum Median${rim[key] ? ", " + fmt(rim[key].r_mohm, 2) + " mΩ" : ""}${tag ? ", " + (tag === "min" ? "niedrigste" : "höchste") + " Zelle" : ""}${KNOWN[key] ? ", bekannte Problemzelle" : ""}`;
+      tds += `<td><button type="button" class="chip ${c} ${tag ? "ext" : ""} ${KNOWN[key] ? "kn" : ""} ${selCell === key ? "sel" : ""}" data-tag="${tag}" data-key="${key}" data-id="${esc(id)}" data-nr="${m.nr}" data-z="${z}" aria-label="${esc(aria)}">${txt}${ar ? `<span class="ar">${ar}</span>` : ""}</button></td>`;
     });
-    for (let i = m.cells.length; i < 3; i++) tds += "<td></td>";
-    const temps = (m.temps || []).map(t => t === null ? '<span class="nc">N.C.</span>' : fmt(t, 1)).join(" · ");
-    rows.push(`<tr><td class="m">${String(m.nr).padStart(3, "0")}</td>${tds}<td class="t">${temps || "–"}</td></tr>`);
+    for (let i = cs.length; i < 3; i++) tds += "<td></td>";
+    const temps = (m.temps || []).map((t) => t === null || t === undefined ? '<span class="nc">N.C.</span>' : fmt(t, 1)).join(" · ");
+    rows.push(`<tr><td class="m">${esc(id)}<small>Nr. ${String(m.nr).padStart(2, "0")}</small></td>${tds}<td class="t">${temps || "–"}</td></tr>`);
   }
-  $("cellbody").innerHTML = rows.join("");
+  body.innerHTML = rows.join("");
+  const lg = '<span><b>min</b>/<b>max</b> = niedrigste/höchste Zelle</span><span><u style="text-decoration:underline dotted;text-decoration-thickness:2px">unterstrichen</u> = bekannte Problemzelle</span><span>N.C. = Fühler ohne Wert</span>';
+  $("zlegend").innerHTML = view === "ri"
+    ? '<span><i class="sw"></i>≤ +10 % vom Median</span><span><i class="sw warn"></i>! +10…25 %</span><span><i class="sw ser"></i>▲ +25…50 %</span><span><i class="sw crit"></i>▲ &gt; +50 %</span>' + lg
+    : '<span><i class="sw"></i>≤ 10 mV vom Median</span><span><i class="sw warn"></i>▲▼ 10–30 mV</span><span><i class="sw ser"></i>▲▼ 30–100 mV · auffällig</span><span><i class="sw crit"></i>▲▼ &gt; 100 mV · prüfen</span>' + lg;
+  if (selCell) showCellDetail(selCell);
 }
-
-function showCell(e) {
-  if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); }
+function showCellDetail(key) {
+  const f = lastFrame; if (!f) return;
+  const [id, z] = key.split(":"); const m = frameMods(f).find((x) => short(x.id) === id);
+  if (!m) return;
+  const v = (m.cells || [])[z - 1]; if (!isNum(v)) return;
+  const dev = (v - f.median) * 1000, r = riMapOf(riData())[key], kn = KNOWN[key];
+  const tmp = (m.temps || []).map((t) => t === null || t === undefined ? "N.C." : fmt(t, 1) + " °C").join(" / ");
+  $("celldetail").innerHTML = `<b>Modul ${esc(id)}</b> (Nr. ${m.nr}, Kennung ${esc(m.id)}), <b>Zelle ${z}</b>: <b>${fmt(v, 3)} V</b> · ${sgn(dev, 0)} mV zum Median (${fmt(f.median, 3)} V)<br>Innenwiderstand: ${r ? `<b>${fmt(r.r_mohm, 2)} mΩ</b> (${sgn(r.abw_pct, 0)} % zum Median, ${r.n} Lastsprünge)` : (riData() ? "kein Wert (keine Lastsprünge für diese Zelle)" : "noch nicht geladen – Ansicht „Innenwiderstand“ öffnen")}<br>Temperaturfühler im Modul: ${esc(tmp || "–")}${kn ? "<br><b>Bekannte Problemzelle</b> – im Auge behalten." : ""}`;
+}
+$("celltab").addEventListener("click", (e) => {
   const c = e.target.closest(".chip"); if (!c) return;
-  const dev = parseFloat(c.dataset.dev);
-  $("celldetail").textContent = `Modul ${c.dataset.m} (${c.dataset.id}), Zelle ${c.dataset.z}: ${parseFloat(c.dataset.v).toFixed(3)} V · ${dev >= 0 ? "+" : ""}${dev.toFixed(0)} mV zum Median`;
-}
-$("celltab").addEventListener("click", showCell);
-$("celltab").addEventListener("keydown", showCell);
+  selCell = c.dataset.key;
+  for (const x of document.querySelectorAll("#celltab .chip.sel")) x.classList.remove("sel");
+  c.classList.add("sel"); showCellDetail(selCell);
+});
 
-function renderDiag(st) {
-  const items = [
-    ["Modus", st.demo ? "Demo (simulierte Daten)" : st.modus],
-    ["Schnittstelle", (st.port || "–") + (st.port_offen ? " (offen)" : " (geschlossen)")],
-    ["Letzte Daten", st.letzte_daten_vor_s === null ? "noch nie" : "vor " + fmt(st.letzte_daten_vor_s, 0) + " s"],
-    ["Empfangen", fmt(st.bytes_empfangen, 0) + " Bytes · " + fmt(st.zeilen, 0) + " Zeilen"],
-    ["Unbekannte Zeilen", fmt(st.zeilen_unbekannt, 0)],
-    ["Datensätze erkannt", fmt(st.datensaetze, 0)],
-    ["Gespeichert", fmt(st.gespeichert, 0) + " Messpunkte"],
-    ["Fehler", st.fehler || "keine"],
-    ["Version", st.version],
-  ];
-  $("diagdl").innerHTML = items.map(([k, v]) => `<dt>${k}</dt><dd>${String(v).replace(/</g, "&lt;")}</dd>`).join("");
-}
-
-async function loadRaw() {
-  if (!$("diag").open) return;
-  try {
-    const d = await getJSON("/api/raw");
-    $("raw").textContent = d.lines.map(l => l[1]).join("\n") || "(noch nichts empfangen)";
-  } catch (e) { /* ignore */ }
-}
-$("diag").addEventListener("toggle", loadRaw);
-
-/* ---------- Diagramme: eine Serie je Diagramm, Fadenkreuz + Tooltip ---------- */
+/* ------------------------------------------------------------------ Diagramme */
 const charts = {};
-function setupChart(id, key, unit, digits) {
+function setupChart(id, o) {
   const cv = $(id), tip = cv.parentElement.querySelector(".tip");
-  const ch = { cv, tip, key, unit, digits, data: null, ttl: cv.parentElement.querySelector(".ttl span") };
+  const ch = Object.assign({ cv, tip, id, data: null, ttl: cv.parentElement.querySelector(".ttl span"), hoverX: null, axis: null, minSpan: 0, fixed: null }, o);
   charts[id] = ch;
-  const move = (ev) => {
-    const p = ev.touches ? ev.touches[0] : ev;
-    const r = cv.getBoundingClientRect();
-    ch.hoverX = p.clientX - r.left;
-    draw(ch);
-  };
+  const move = (ev) => { const p = ev.touches ? ev.touches[0] : ev; ch.hoverX = p.clientX - cv.getBoundingClientRect().left; draw(ch); };
   cv.addEventListener("pointermove", move);
+  cv.addEventListener("pointerdown", move);
   cv.addEventListener("touchmove", move, { passive: true });
   cv.addEventListener("pointerleave", () => { ch.hoverX = null; draw(ch); });
   cv.addEventListener("touchend", () => setTimeout(() => { ch.hoverX = null; draw(ch); }, 2500));
   return ch;
 }
-
 function niceTicks(min, max, n = 4) {
-  const span = max - min || 1;
-  const step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
-  const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= n) || 10 * mag;
+  const span = max - min || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => span / s <= n) || 10 * mag;
   const out = [];
-  for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) out.push(+v.toFixed(6));
+  for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + 1e-9; v += step) out.push(+v.toFixed(6));
   return out;
 }
-
 function draw(ch) {
-  const cv = ch.cv, dpr = window.devicePixelRatio || 1;
-  const w = cv.clientWidth, h = cv.clientHeight;
-  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const cv = ch.cv, dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (w < 20) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext("2d");
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, w, h);
-  const d = ch.data;
-  const muted = css("--muted"), line = css("--line"), series = css("--series"), fill = css("--series-fill"), text = css("--text-2");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const d = ch.data, muted = css("--muted"), lineC = css("--line"), s1 = css("--series"), s2 = css("--series-2"), fill = css("--series-fill"), text = css("--text-2");
   g.font = "11px system-ui, sans-serif";
-  if (!d || d.ts.length < 2) {
-    g.fillStyle = muted; g.fillText("Noch keine Daten im Zeitraum", 8, h / 2); ch.tip.style.display = "none"; return;
+  const msg = (t) => { g.fillStyle = muted; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(t, 8, h / 2); ch.tip.style.display = "none"; };
+  if (!d || !d.ts || d.ts.length < 2) return msg(d === undefined || d === null ? "Lädt …" : "Noch keine Daten im Zeitraum");
+  const series = ch.keys.map((k) => { const p = []; for (let i = 0; i < d.ts.length; i++) { const v = d[k] && d[k][i]; if (isNum(v)) p.push([d.ts[i], v]); } return p; });
+  if (!series.some((p) => p.length >= 2)) return msg("Keine Werte im Zeitraum");
+  const all = series.flat(), lastv = series.map((p) => p.length ? p[p.length - 1][1] : null);
+  const f1 = (v) => ch.key0 === "current" ? sgn(v, ch.digits, 0.05) : fmt(v, ch.digits);
+  ch.ttl.textContent = ch.keys.length > 1 ? "zuletzt " + lastv.map((v) => fmt(v, ch.digits)).join(" / ") + " " + ch.unit : "zuletzt " + f1(lastv[0]) + " " + ch.unit;
+  let lo = Math.min(...all.map((p) => p[1])), hi = Math.max(...all.map((p) => p[1]));
+  const ref = ch.ref ? ch.ref() : null;
+  cv.setAttribute("aria-label", ch.name + ": zuletzt " + lastv.map((v) => fmt(v, ch.digits)).join(" / ") + " " + ch.unit + ", Bereich " + fmt(lo, ch.digits) + " bis " + fmt(hi, ch.digits) + " " + ch.unit + (ref ? ", Hinweislinie " + ref.label : "") + ". Antippen zeigt Einzelwerte.");
+  if (ch.fixed) { lo = ch.fixed[0]; hi = ch.fixed[1]; }
+  else {
+    if (ch.key0 === "delta_mv") { lo = 0; hi = Math.max(hi, 60); }
+    else if (ch.key0 === "current") { lo = Math.min(lo, 0); hi = Math.max(hi, 0); if (lo === 0 && hi === 0) hi = 5; }
+    else { if (ref && ref.v > lo - (hi - lo) * 2 && ref.v < hi + (hi - lo) * 2) lo = Math.min(lo, ref.v); const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad; }
+    if (hi - lo < ch.minSpan) { const m = (hi + lo) / 2; lo = m - ch.minSpan / 2; hi = m + ch.minSpan / 2; }
   }
-  const xs = d.ts, ys = d[ch.key];
-  const pts = []; for (let i = 0; i < xs.length; i++) if (ys[i] !== null && ys[i] !== undefined) pts.push([xs[i], ys[i]]);
-  if (pts.length < 2) { g.fillStyle = muted; g.fillText("Keine Werte", 8, h / 2); return; }
-  const lastv = pts[pts.length - 1][1];
-  ch.ttl.textContent = "zuletzt " + (ch.key === "current" ? sgn(lastv, ch.digits, 0.05) : fmt(lastv, ch.digits)) + " " + ch.unit;
-  ch.cv.setAttribute("aria-label", ch.cv.getAttribute("aria-label").split(":")[0] + ": zuletzt " + fmt(lastv, ch.digits) + " " + ch.unit + ", Bereich " + fmt(Math.min(...pts.map(p => p[1])), ch.digits) + " bis " + fmt(Math.max(...pts.map(p => p[1])), ch.digits) + " " + ch.unit + ". Antippen zeigt Einzelwerte.");
-  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
-  if (ch.key === "soc_pct") { lo = 0; hi = 100; }
-  else if (ch.key === "delta_mv") { lo = 0; hi = Math.max(hi, 60); }
-  else if (ch.key === "current") { const a = Math.max(Math.abs(lo), Math.abs(hi), 5); lo = Math.min(lo, 0); hi = Math.max(hi, 0); if (lo === 0 && hi === 0) hi = a; }
-  else { const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad; }
   const ticks = niceTicks(lo, hi, 4);
   lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
-  const L = 38, R = 6, T = 8, B = 18, pw = w - L - R, ph = h - T - B;
-  const t0 = xs[0], t1 = xs[xs.length - 1];
-  const X = t => L + (t - t0) / (t1 - t0 || 1) * pw;
-  const Y = v => T + (1 - (v - lo) / (hi - lo || 1)) * ph;
-  // Gitter
-  g.strokeStyle = line; g.lineWidth = 1; g.fillStyle = muted; g.textAlign = "right"; g.textBaseline = "middle";
-  for (const t of ticks) { const y = Math.round(Y(t)) + .5; g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke(); g.fillText(fmt(t, Math.abs(hi - lo) < 5 ? 1 : 0), L - 6, y); }
+  const L = 40, R = 6, T = 8, B = 18, pw = w - L - R, ph = h - T - B;
+  const t0 = d.ts[0], t1 = d.ts[d.ts.length - 1];
+  const X = (t) => L + (t - t0) / (t1 - t0 || 1) * pw, Y = (v) => T + (1 - (v - lo) / (hi - lo || 1)) * ph;
+  g.strokeStyle = lineC; g.lineWidth = 1; g.fillStyle = muted; g.textAlign = "right"; g.textBaseline = "middle";
+  const ad = ch.axis !== null ? ch.axis : (Math.abs(hi - lo) < 5 ? 1 : 0);
+  for (const t of ticks) { const y = Math.round(Y(t)) + .5; g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke(); g.fillText(fmt(t, ad), L - 6, y); }
   if (lo < 0 && hi > 0) { const y0 = Math.round(Y(0)) + .5; g.strokeStyle = text; g.beginPath(); g.moveTo(L, y0); g.lineTo(w - R, y0); g.stroke(); }
-  // Zeitachse
-  g.textAlign = "center"; g.textBaseline = "alphabetic";
+  if (ref && ref.v >= lo && ref.v <= hi) {
+    const yr = Math.round(Y(ref.v)) + .5; g.strokeStyle = css("--critical"); g.lineWidth = 1.5; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(L, yr); g.lineTo(w - R, yr); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    g.fillStyle = text; g.textAlign = "left"; g.textBaseline = "bottom"; g.fillText(ref.label, L + 4, yr - 2);
+  }
+  g.textBaseline = "alphabetic";
   const span = t1 - t0, labels = 4;
   for (let i = 0; i <= labels; i++) {
-    const t = t0 + span * i / labels, dt = new Date(t * 1000);
-    const s = span > 2 * 86400 ? dt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) : dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-    g.textAlign = i === 0 ? "left" : i === labels ? "right" : "center";
-    g.fillText(s, X(t), h - 4);
+    const t = t0 + span * i / labels, dd = new Date(t * 1000);
+    g.fillStyle = muted; g.textAlign = i === 0 ? "left" : i === labels ? "right" : "center";
+    g.fillText(span > 2 * 86400 ? dd.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) : dd.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), X(t), h - 4);
   }
-  // Linie (Lücken > 10 min werden nicht verbunden)
-  g.lineWidth = 2; g.strokeStyle = series; g.lineJoin = "round";
-  const paths = []; let curp = [];
-  for (let i = 0; i < pts.length; i++) {
-    if (i && pts[i][0] - pts[i - 1][0] > 600) { paths.push(curp); curp = []; }
-    curp.push(pts[i]);
-  }
-  paths.push(curp);
-  const base = Y(Math.max(lo, Math.min(0, hi)));
-  for (const p of paths) {
-    if (p.length < 2) continue;
-    g.beginPath(); p.forEach(([t, v], i) => i ? g.lineTo(X(t), Y(v)) : g.moveTo(X(t), Y(v)));
-    g.stroke();
-    g.lineTo(X(p[p.length - 1][0]), base); g.lineTo(X(p[0][0]), base); g.closePath(); g.fillStyle = fill; g.fill();
-  }
-  // Fadenkreuz
-  if (ch.hoverX !== null && ch.hoverX !== undefined && ch.hoverX >= L) {
+  series.forEach((pts, si) => {
+    if (pts.length < 2) return;
+    g.lineWidth = 2; g.strokeStyle = si === 0 ? s1 : s2; g.lineJoin = "round"; g.setLineDash(si === 0 ? [] : [6, 3]);
+    const paths = []; let cp = [];
+    for (let i = 0; i < pts.length; i++) { if (i && pts[i][0] - pts[i - 1][0] > 600) { paths.push(cp); cp = []; } cp.push(pts[i]); }
+    paths.push(cp);
+    const base = Y(clamp(0, lo, hi));
+    for (const p of paths) {
+      if (p.length < 2) continue;
+      g.beginPath(); p.forEach(([t, v], i) => i ? g.lineTo(X(t), Y(v)) : g.moveTo(X(t), Y(v))); g.stroke();
+      if (series.length === 1) { g.lineTo(X(p[p.length - 1][0]), base); g.lineTo(X(p[0][0]), base); g.closePath(); g.fillStyle = fill; g.fill(); }
+    }
+    g.setLineDash([]);
+  });
+  if (ch.hoverX !== null && ch.hoverX >= L) {
     const tt = t0 + (ch.hoverX - L) / pw * (t1 - t0);
-    let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - tt) < Math.abs(best[0] - tt)) best = p;
-    const x = X(best[0]), y = Y(best[1]);
+    let best = null; for (const p of series[0].length ? series[0] : series.find((s) => s.length)) if (!best || Math.abs(p[0] - tt) < Math.abs(best[0] - tt)) best = p;
+    const x = X(best[0]);
     g.strokeStyle = text; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke(); g.setLineDash([]);
-    g.fillStyle = css("--surface"); g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
-    g.fillStyle = series; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill();
-    const dt = new Date(best[0] * 1000);
-    ch.tip.textContent = `${fmt(best[1], ch.digits)} ${ch.unit} · ${dt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ${dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`;
-    ch.tip.style.display = "block";
-    ch.tip.style.left = Math.min(Math.max(x + 12, 70), w - 60) + "px";
-    ch.tip.style.top = (y + 26) + "px";
+    const vals = [];
+    series.forEach((pts, si) => {
+      let b = null; for (const p of pts) if (!b || Math.abs(p[0] - best[0]) < Math.abs(b[0] - best[0])) b = p;
+      if (!b) return; vals.push(f1(b[1]));
+      g.fillStyle = css("--surface"); g.beginPath(); g.arc(X(b[0]), Y(b[1]), 5, 0, 7); g.fill();
+      g.fillStyle = si === 0 ? s1 : s2; g.beginPath(); g.arc(X(b[0]), Y(b[1]), 3.5, 0, 7); g.fill();
+    });
+    ch.tip.textContent = `${vals.join(" / ")} ${ch.unit} · ${dt2(best[0])}`;
+    ch.tip.style.display = "block"; ch.tip.style.left = clamp(x + 12, 90, w - 80) + "px"; ch.tip.style.top = "60px";
   } else ch.tip.style.display = "none";
 }
+setupChart("c_soc", { keys: ["soc_pct"], key0: "soc_pct", unit: "%", digits: 1, fixed: [0, 100], name: "Ladezustand" });
+setupChart("c_delta", { keys: ["delta_mv"], key0: "delta_mv", unit: "mV", digits: 0, name: "Zellabweichung" });
+setupChart("c_vmin", { keys: ["vmin", "vmax"], key0: "vmin", unit: "V", digits: 3, axis: 2, minSpan: 0.3, name: "Schwächste und stärkste Zelle",
+  ref: () => (lastFrame && isNum(lastFrame.til)) ? { v: lastFrame.til, label: "Til jetzt " + fmt(lastFrame.til, 2) + " V" } : { v: 3.0, label: "Til ≈ 3,0 V" } });
+setupChart("c_temp", { keys: ["tmin", "tmax"], key0: "tmin", unit: "°C", digits: 1, minSpan: 10, name: "Temperatur kälteste und wärmste Messstelle" });
+setupChart("c_vtot", { keys: ["vtot"], key0: "vtot", unit: "V", digits: 1, name: "Gesamtspannung" });
+setupChart("c_cur", { keys: ["current"], key0: "current", unit: "A", digits: 1, name: "Strom" });
 
-setupChart("c_soc", "soc_pct", "%", 1);
-setupChart("c_delta", "delta_mv", "mV", 0);
-setupChart("c_vtot", "vtot", "V", 1);
-setupChart("c_cur", "current", "A", 1);
-
+let histT = 0;
 async function loadHistory() {
+  if (curTab !== "verlauf") return;
   try {
     const d = await getJSON("/api/history?hours=" + hours);
-    if (d.current) d.current = d.current.map(v => v === null ? null : -v);   // Laden positiv
+    if (Array.isArray(d.current)) d.current = d.current.map((v) => isNum(v) ? -v : null);   // Laden positiv
     for (const ch of Object.values(charts)) { ch.data = d; draw(ch); }
-  } catch (e) { /* ignore */ }
+    histT = Date.now();
+  } catch (e) { for (const ch of Object.values(charts)) if (ch.data === null) { ch.data = { ts: [] }; draw(ch); } }
 }
 $("range").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
@@ -576,44 +1227,61 @@ $("range").addEventListener("click", (e) => {
   for (const x of $("range").children) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); }
   loadHistory();
 });
-window.addEventListener("resize", () => Object.values(charts).forEach(draw));
+let rzT = 0;
+window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (curTab === "verlauf") Object.values(charts).forEach(draw); if (curTab === "gesundheit" && curSub === "ri") drawRi(); }, 120); });
+window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { Object.values(charts).forEach(draw); drawRi(); });
 
-async function loadSessions() {
-  try {
-    const d = await getJSON("/api/sessions?days=30");
-    const s = d.stats || {};
-    $("st_cyc").textContent = fmt(s.vollzyklen, 2);
-    $("st_in").textContent = fmt(s.geladen_kwh, 1) + " kWh"; $("st_in2").textContent = fmt(s.geladen_ah, 0) + " Ah · " + (s.ladevorgaenge || 0) + " Ladevorgänge";
-    $("st_out").textContent = fmt(s.entladen_kwh, 1) + " kWh"; $("st_out2").textContent = fmt(s.entladen_ah, 0) + " Ah · " + (s.fahrten || 0) + " Fahrten";
-    if (s.soh_pct != null) { $("st_cap").textContent = s.soh_pct + " %" + (s.soh_guete === "vorlaeufig" ? " (vorläufig)" : ""); $("st_cap2").textContent = "≈ " + fmt(s.kapazitaet_schaetzung_ah, 0) + " Ah von " + fmt(s.soh_bezug_ah, 0) + " Ah · ± " + s.soh_unsicherheit_pct + " % · " + s.soh_n + " Messung(en), davon " + s.soh_n_gut + " mit ≥ 30 % Hub"; }
-    const list = d.sessions || [];
-    if (!list.length) { $("sess").innerHTML = '<div class="empty">Noch keine Lade- oder Fahrphasen erkannt.</div>'; return; }
-    $("sess").innerHTML = list.map(x => {
-      const st = new Date(x.start * 1000), en = new Date(x.end * 1000);
-      const day = st.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
-      const tm = st.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + "–" + en.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-      const charge = x.typ === "Laden";
-      return `<div class="s"><div class="ic" aria-hidden="true">${charge ? ICON.bolt : ICON.car}</div>
-        <div class="h">${x.typ} · ${day}</div>
-        <div class="r">${charge ? "+" : ""}${fmt(x.prozent, 0)} %<small>${fmt(Math.abs(x.kwh), 1)} kWh</small></div>
-        <div class="d">${tm} · ${fmt(x.dauer_min, 0)} min${x.teile > 1 ? " Fahrzeit in " + x.teile + " Teilen" : ""} · ${fmt(x.soc_start, 0)} → ${fmt(x.soc_ende, 0)} % · Ø ${fmt(Math.abs(x.strom_mittel_a), 0)} A · Δ max ${fmt(x.delta_max_mv, 0)} mV${x.rekup_kwh ? " · " + ICON.rec + " " + fmt(x.rekup_kwh, 2) + " kWh rekuperiert (" + x.rekup_pct + " %)" : ""}${x.c_max ? " · max " + fmt(x.c_max, 1) + " C" + (x.ueber_1c_s > 0 ? ", " + fmt(x.ueber_1c_s / 60, 1) + " min über 1 C" : "") : ""}</div>
-        <div></div></div>`;
-    }).join("");
-  } catch (e) { /* ignore */ }
+/* ------------------------------------------------------------------ Statistik, Sitzungen */
+function renderSess() {
+  const d = cache.sess.d; if (!d) return;
+  const s = d.stats || {};
+  $("st_cyc").textContent = fmt(s.vollzyklen, 2);
+  $("st_in").textContent = fmt(s.geladen_kwh, 1) + " kWh"; $("st_in2").textContent = fmt(s.geladen_ah, 0) + " Ah · " + (s.ladevorgaenge || 0) + " Ladevorgänge";
+  $("st_out").textContent = fmt(s.entladen_kwh, 1) + " kWh"; $("st_out2").textContent = fmt(s.entladen_ah, 0) + " Ah · " + (s.fahrten || 0) + " Fahrten";
+  if (isNum(s.soh_pct)) { $("st_cap").textContent = s.soh_pct + " %" + (s.soh_guete === "vorlaeufig" ? " (vorläufig)" : ""); $("st_cap2").textContent = "≈ " + fmt(s.kapazitaet_schaetzung_ah, 0) + " Ah von " + fmt(s.soh_bezug_ah, 0) + " Ah · ± " + s.soh_unsicherheit_pct + " % · " + s.soh_n + " Messung(en), davon " + s.soh_n_gut + " mit ≥ 30 % Hub"; }
+  const list = d.sessions || [];
+  if (!list.length) { $("sess").innerHTML = '<div class="empty" style="margin-top:0">Noch keine Lade- oder Fahrphasen erkannt.</div>'; return; }
+  $("sess").innerHTML = list.map((x) => {
+    const st = new Date(x.start * 1000), en = new Date(x.end * 1000);
+    const day = st.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+    const tm = st.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + "–" + en.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const charge = x.typ === "Laden";
+    return `<div class="s"><div class="ic" aria-hidden="true">${charge ? ICON.bolt : ICON.car}</div>
+      <div class="h">${esc(x.typ)} · ${day}</div>
+      <div class="r">${charge ? "+" : ""}${fmt(x.prozent, 0)} %<small>${fmt(Math.abs(x.kwh), 1)} kWh</small></div>
+      <div class="d">${tm} · ${fmt(x.dauer_min, 0)} min${x.teile > 1 ? " Fahrzeit in " + x.teile + " Teilen" : ""} · ${fmt(x.soc_start, 0)} → ${fmt(x.soc_ende, 0)} % · Ø ${fmt(Math.abs(x.strom_mittel_a), 0)} A · Δ max ${fmt(x.delta_max_mv, 0)} mV${x.rekup_kwh ? " · " + ICON.rec + " " + fmt(x.rekup_kwh, 2) + " kWh rekuperiert (" + x.rekup_pct + " %)" : ""}${x.c_max ? " · max " + fmt(x.c_max, 1) + " C" + (x.ueber_1c_s > 0 ? ", " + fmt(x.ueber_1c_s / 60, 1) + " min über 1 C" : "") : ""}</div></div>`;
+  }).join("");
 }
 
-async function tick() {
-  try { renderLive(await getJSON("/api/live")); }
-  catch (e) { $("pill").className = "pill off"; $("pilltxt").textContent = "Pi nicht erreichbar"; setStale("Keine Verbindung zum Pi – angezeigte Werte sind nicht aktuell."); }
-  loadRaw();
+/* ------------------------------------------------------------------ Diagnose, Update */
+function renderDiag(st) {
+  const items = [
+    ["Modus", st.demo ? "Demo (simulierte Daten)" : st.modus],
+    ["Schnittstelle", (st.port || "–") + (st.port_offen ? " (offen)" : " (geschlossen)")],
+    ["Letzte Daten", st.letzte_daten_vor_s === null || st.letzte_daten_vor_s === undefined ? "noch nie" : "vor " + fmt(st.letzte_daten_vor_s, 0) + " s"],
+    ["Empfangen", fmt(st.bytes_empfangen, 0) + " Bytes · " + fmt(st.zeilen, 0) + " Zeilen"],
+    ["Unbekannte Zeilen", fmt(st.zeilen_unbekannt, 0)],
+    ["Datensätze erkannt", fmt(st.datensaetze, 0)],
+    ["Gespeichert", fmt(st.gespeichert, 0) + " Messpunkte"],
+    ["BMS-Firmware", st.bms_firmware || "–"],
+    ["USV-Board", st.usv_status || "–"],
+    ["Fehler", st.fehler || "keine"],
+    ["Version", st.version],
+  ];
+  $("diagdl").innerHTML = items.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v === undefined ? "–" : v)}</dd>`).join("");
 }
+async function loadRaw() {
+  if (!$("diag").open) return;
+  try { const d = await getJSON("/api/raw"); $("raw").textContent = d.lines.map((l) => l[1]).join("\n") || "(noch nichts empfangen)"; } catch (e) { /* ignore */ }
+}
+$("diag").addEventListener("toggle", () => { if ($("diag").open) { loadRaw(); if (lastStatus) renderDiag(lastStatus); } });
 async function loadUpdate(check) {
   try {
     const u = await getJSON("/api/update" + (check ? "?check=1" : ""));
     const zust = { laeuft: "läuft …", fertig: "fertig", aktuell: "schon aktuell", fehler: "Fehler", ok: "geprüft" }[u.zustand] || "–";
     $("upddl").innerHTML = [["Installiert", u.installiert], ["Verfügbar", u.verfuegbar || "–"], ["Letztes Update", zust + (u.angefordert ? " (angefordert)" : "")]]
       .concat(u.fehler ? [["Hinweis", u.fehler]] : [])
-      .map(([k, v]) => `<dt>${k}</dt><dd>${String(v).replace(/</g, "&lt;")}</dd>`).join("");
+      .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
     $("updgo").textContent = u.neuer ? "Jetzt aktualisieren (" + u.verfuegbar + ")" : "Jetzt aktualisieren";
     if (u.log) { $("updlog").style.display = "block"; $("updlog").textContent = u.log; }
     return u;
@@ -633,10 +1301,55 @@ $("updgo").addEventListener("click", async (e) => {
   const t = setInterval(async () => { n++; const u = await loadUpdate(false); if ((u && ["fertig", "aktuell", "fehler"].includes(u.zustand) && !u.angefordert) || n > 60) clearInterval(t); }, 4000);
 });
 
-tick(); loadHistory(); loadSessions();
+/* ------------------------------------------------------------------ Hilfe */
+const HELP = [
+  ["WAITING", "System startet.", "Nur beim Einschalten normal. Bleibt es länger als 30 s: Diagnose nötig."],
+  ["RETRY / RESTART", "Ohne getretene Bremse gestartet.", "Zündung aus, Bremse voll treten, Zündung an, Bremse halten bis die Fahranzeige erscheint."],
+  ["D / R / N  ±A  V", "Startklar: Gang, Strom (+ Entnahme, − Rekuperation), Spannung.", null],
+  ["NO REGEN", "Akku voll, Rekuperation abgeschaltet – keine Motorbremse.", "Normal nach Vollladung; vorausschauend bremsen, verschwindet nach ein paar Kilometern."],
+  ["LOW VOLT", "Mindestens eine Zelle an der Mindestspannung.", "Gas wegnehmen, bald laden. Im Auge behalten: b2-61, b2-5f, b2-37."],
+  ["LOWPOWER", "Ladezustand ca. 10–15 %, Leistung um ca. 30 % reduziert.", "Direkt zur nächsten Lademöglichkeit."],
+  ["DECHARGE / EMPTYBATT", "Akku leer (SOC 0).", "Laden. Nicht mehrfach neu starten."],
+  ["V-S LIM", "BMS-Schutzsperre (Spannung).", "Nur Laden hebt die Sperre auf. Nach 2 Stopps wegen Unterspannung sperrt das BMS bis zum Laden."],
+  ["BMSERROR", "Fehler im Batteriemanagement (rote Batterielampe).", "Hier unter Gesundheit → Schutz &amp; Grenzen und Auffällig nachsehen; ggf. den Vorbesitzer fragen."],
+  ["MOT FAIL", "Fehler im Antrieb/Inverter (zu hoher Strom, Temperatur, auch Schlupf auf Eis).", "Zündung aus/an. Bleibt es: Inverter-Diagnose (Werkstatt)."],
+  ["C-007A", "Ladekabel steckt.", "Zum Fahren Kabel abziehen."]
+];
+const GLOSS = [
+  ["Tl – untere Abschaltgrenze", "Fällt die schwächste Zelle unter Tl, sperrt das BMS den Antrieb (LOW VOLT / V-S LIM) – bis zum Laden. Basis 3,05 V × TotC, angezeigt z. B. 2,897 V."],
+  ["Til – Beginn der Abregelung", "Unterhalb von Til nimmt das BMS Leistung weg: Das Auto zieht schlechter. Basis 3,55 V × TotC. Der Abstand der schwächsten Zelle zu Til ist die „Leistungsreserve“."],
+  ["Tih – obere Schwelle", "Gegenstück zu Til (Basis 3,65 V × TotC); zusammen bilden sie das Abregelband. Zellen liegen im Normalbetrieb oft darüber – das ist unkritisch. Echte Obergrenze: 4,20 V je Zelle."],
+  ["TotC – Absenkfaktor", "Zwischen 0,85 und 1,0, abhängig von Strom und Temperatur. Alle drei Schwellen werden damit multipliziert; 1,0 bedeutet keine Absenkung."],
+  ["Leistungsreserve", "Schwächste Zelle minus Til, in mV. Unter 50 mV kritisch, unter 150 knapp, unter 300 mäßig, sonst ok. Sie schrumpft bei niedrigem Ladezustand, Kälte und hoher Last."],
+  ["Zellabweichung", "Höchste minus niedrigste Zellspannung. Im Stand: unter 30 mV sehr gut, bis 50 gut, bis 100 beobachten, darüber Warnzeichen. Unter Last sind bis ca. 150 mV normal, bei dieser alten Batterie auch bis ca. 400 mV an den bekannten Zellen."],
+  ["SOCMin 15 % / SOCpreMin 18 %", "Unter 18 % warnt das BMS vor, unter 15 % schaltet es auf LOW POWER (Leistung −30 %)."],
+  ["Temperaturgrenzen", "Laden nur bei 0 … 40 °C (Datenblatt). Das BMS schaltet bei 70 °C ab. 11 von 40 Fühlern liefern keinen Wert (N.C.) – dort sieht man keine Temperatur."],
+  ["Strom und C-Rate", "Die Kokam-Zellen (100 Ah) vertragen 100 A dauernd (1 C) und 300 A kurz. C-Rate = Strom ÷ 100 Ah."],
+  ["Balancing", "Das BMS gleicht Zellen nur am Ladeende aus, mit höchstens 0,5 A und höchstens 10 × 30 min. Auto danach am Kabel lassen; sonst bleiben Unterschiede."],
+  ["Kapazität 90 Ah vs. 100 Ah", "Das BMS rechnet vorsichtig mit 90 Ah (Alterungsreserve), die neue Zelle hatte 100 Ah. Der SOH bezieht sich auf 100 Ah."],
+  ["Innenwiderstand", "Wie stark die Zellspannung bei Strom einbricht (R = ΔU ÷ ΔI). Steigt bei Alterung. Hier aus Lastsprüngen berechnet – nur zum Vergleich der Zellen und über die Zeit."],
+  ["SOH", "Anteil der noch nutzbaren Kapazität gegenüber 100 Ah. Experimentelle Schätzung aus Entnahme und Ruhespannung, ± 5–10 %."],
+  ["Modul-ID", "Zellen immer über die Modul-ID (z. B. b2-5f) benennen. Die Nummern 1–20 können sich verschieben. Bekannt auffällig: b2-5f Z3, b2-37 Z3, b2-61 Z2."]
+];
+$("helplist").innerHTML = HELP.map(([k, w, a]) => `<div class="help"><div class="k">${esc(k)}</div><div class="w">${w}</div>${a ? `<div class="a">${a}</div>` : ""}</div>`).join("");
+$("gloss").innerHTML = '<div class="card" style="margin-top:0"><dl class="gl">' + GLOSS.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("") + "</dl></div>";
+
+/* ------------------------------------------------------------------ Start */
+async function tick() {
+  try { renderLive(await getJSON("/api/live")); }
+  catch (e) { $("pill").className = "pill off"; $("pilltxt").textContent = "Pi nicht erreichbar"; setStale("Keine Verbindung zum Pi – angezeigte Werte sind nicht aktuell."); }
+  if (curTab === "system") loadRaw();
+}
+function periodic() {
+  if (curTab === "gesundheit") { ensureSess(); if (curSub !== "schutz" && curSub !== "soh") ensureRi(); }
+  else if (curTab === "zellen" && curView === "ri") ensureRi();
+  else if (curTab === "system") ensureSess();
+  else if (curTab === "verlauf" && Date.now() - histT > 60000) loadHistory();
+}
+route();
+tick();
 setInterval(tick, 2000);
-setInterval(loadHistory, 60000);
-setInterval(loadSessions, 60000);
+setInterval(periodic, 30000);
 </script>
 </body>
 </html>
